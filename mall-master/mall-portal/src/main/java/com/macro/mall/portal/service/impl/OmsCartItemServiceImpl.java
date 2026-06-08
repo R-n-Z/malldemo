@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import com.macro.mall.mapper.OmsCartItemMapper;
 import com.macro.mall.model.OmsCartItem;
 import com.macro.mall.model.OmsCartItemExample;
+import com.macro.mall.model.PmsProductAttribute;
 import com.macro.mall.model.UmsMember;
 import com.macro.mall.portal.dao.PortalProductDao;
 import com.macro.mall.portal.domain.CartProduct;
@@ -11,6 +12,8 @@ import com.macro.mall.portal.domain.CartPromotionItem;
 import com.macro.mall.portal.service.OmsCartItemService;
 import com.macro.mall.portal.service.OmsPromotionService;
 import com.macro.mall.portal.service.UmsMemberService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -26,6 +29,8 @@ import java.util.stream.Collectors;
  */
 @Service
 public class OmsCartItemServiceImpl implements OmsCartItemService {
+    private static final Logger log = LoggerFactory.getLogger(OmsCartItemServiceImpl.class);
+
     @Autowired
     private OmsCartItemMapper cartItemMapper;
     @Autowired
@@ -42,6 +47,37 @@ public class OmsCartItemServiceImpl implements OmsCartItemService {
         cartItem.setMemberId(currentMember.getId());
         cartItem.setMemberNickname(currentMember.getNickname());
         cartItem.setDeleteStatus(0);
+        // 补充商品详情（名称、图片、品牌、属性、编码、分类）
+        try {
+            CartProduct cartProduct = productDao.getCartProduct(cartItem.getProductId());
+            if (cartProduct != null) {
+                cartItem.setProductName(cartProduct.getName());
+                cartItem.setProductPic(cartProduct.getPic());
+                cartItem.setProductBrand(cartProduct.getBrandName());
+                cartItem.setProductSn(cartProduct.getProductSn());
+                cartItem.setProductCategoryId(cartProduct.getProductCategoryId());
+                // 如果没指定 SKU，选第一个
+                if (cartItem.getProductSkuId() == null && cartProduct.getSkuStockList() != null
+                        && !cartProduct.getSkuStockList().isEmpty()) {
+                    cartItem.setProductSkuId(cartProduct.getSkuStockList().get(0).getId());
+                    cartItem.setProductSkuCode(cartProduct.getSkuStockList().get(0).getSkuCode());
+                }
+                // 取第一个属性值作为 productAttr
+                if (cartProduct.getProductAttributeList() != null && !cartProduct.getProductAttributeList().isEmpty()) {
+                    StringBuilder attrBuilder = new StringBuilder();
+                    for (PmsProductAttribute attr : cartProduct.getProductAttributeList()) {
+                        if (attrBuilder.length() > 0) attrBuilder.append(";");
+                        attrBuilder.append(attr.getName());
+                        if (attr.getInputList() != null && !attr.getInputList().isEmpty()) {
+                            attrBuilder.append(":").append(attr.getInputList());
+                        }
+                    }
+                    cartItem.setProductAttr(attrBuilder.toString());
+                }
+            }
+        } catch (Exception e) {
+            log.warn("补充购物车商品详情失败: productId={}", cartItem.getProductId(), e);
+        }
         OmsCartItem existCartItem = getCartItem(cartItem);
         if (existCartItem == null) {
             cartItem.setCreateDate(new Date());
