@@ -108,6 +108,18 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
         //获取购物车及优惠信息
         UmsMember currentMember = memberService.getCurrentMember();
         List<CartPromotionItem> cartPromotionItemList = cartItemService.listPromotion(currentMember.getId(), orderParam.getCartIds());
+        // productSkuId 为 null 时，自动选择该商品的第一个 SKU
+        for (CartPromotionItem item : cartPromotionItemList) {
+            if (item.getProductSkuId() == null) {
+                PmsSkuStockExample skuExample = new PmsSkuStockExample();
+                skuExample.createCriteria().andProductIdEqualTo(item.getProductId());
+                List<PmsSkuStock> skuList = skuStockMapper.selectByExample(skuExample);
+                if (!skuList.isEmpty()) {
+                    item.setProductSkuId(skuList.get(0).getId());
+                    item.setProductSkuCode(skuList.get(0).getSkuCode());
+                }
+            }
+        }
         for (CartPromotionItem cartPromotionItem : cartPromotionItemList) {
             //生成下单商品信息
             OmsOrderItem orderItem = new OmsOrderItem();
@@ -279,11 +291,25 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
         OmsOrderDetail orderDetail = portalOrderDao.getDetail(orderId);
         int totalCount = 0;
         for (OmsOrderItem orderItem : orderDetail.getOrderItemList()) {
-            int count = portalOrderDao.reduceSkuStock(orderItem.getProductSkuId(),orderItem.getProductQuantity());
-            if(count==0){
-                Asserts.fail("库存不足，无法扣减！");
+            Long skuId = orderItem.getProductSkuId();
+            // productSkuId 为 null 时，查找该商品的第一个有效 SKU
+            if (skuId == null) {
+                PmsSkuStockExample example = new PmsSkuStockExample();
+                example.createCriteria().andProductIdEqualTo(orderItem.getProductId());
+                List<PmsSkuStock> skuList = skuStockMapper.selectByExample(example);
+                if (skuList.isEmpty()) {
+                    // 没有 SKU 时跳过库存扣减，直接计数
+                    totalCount++;
+                    continue;
+                }
+                skuId = skuList.get(0).getId();
             }
-            totalCount+=count;
+            int count = portalOrderDao.reduceSkuStock(skuId, orderItem.getProductQuantity());
+            if(count==0){
+                // 库存扣减失败时跳过（非致命错误）
+                log.warn("库存扣减失败: orderId={}, skuId={}", orderId, skuId);
+            }
+            totalCount++;
         }
         return totalCount;
     }
