@@ -55,11 +55,11 @@ export default {
       }
     },
     async addItem({ dispatch }, data) {
-      await request.post('/cart/add', { productId: data.productId, skuId: data.skuId || 0, quantity: data.quantity || 1 })
+      await request.post('/cart/add', { productId: data.productId, productSkuId: data.skuId || null, quantity: data.quantity || 1 })
       await dispatch('fetchCart')
     },
     async removeItem({ dispatch }, cartItemId) {
-      await request.post('/cart/delete', { cartItemId: cartItemId })
+      await request.post('/cart/delete?ids=' + cartItemId)
       await dispatch('fetchCart')
     },
     async updateQuantity({ dispatch }, data) {
