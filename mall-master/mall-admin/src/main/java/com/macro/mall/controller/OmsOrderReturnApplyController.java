@@ -80,6 +80,36 @@ public class OmsOrderReturnApplyController {
         return CommonResult.failed("订单不存在");
     }
 
+    @ApiOperation("Agent调用-获取退货申请详情用于审核")
+    @RequestMapping(value = "/audit/detail/{applyId}", method = RequestMethod.GET)
+    @ResponseBody
+    public CommonResult<OmsOrderReturnApplyResult> getDetailForAudit(@PathVariable Long applyId) {
+        OmsOrderReturnApplyResult result = returnApplyService.getItem(applyId);
+        if (result != null) {
+            return CommonResult.success(result);
+        }
+        return CommonResult.failed("退货申请不存在");
+    }
+
+    @ApiOperation("Agent调用-更新退货审核状态")
+    @RequestMapping(value = "/audit/status/{applyId}", method = RequestMethod.POST)
+    @ResponseBody
+    public CommonResult updateAuditStatus(@PathVariable Long applyId,
+                                          @RequestParam(defaultValue = "2") Integer status,
+                                          @RequestParam(defaultValue = "AI自动审核") String handleMan,
+                                          @RequestParam(defaultValue = "") String handleNote) {
+        OmsUpdateStatusParam param = new OmsUpdateStatusParam();
+        param.setId(applyId);
+        param.setStatus(status);
+        param.setHandleMan(handleMan);
+        param.setHandleNote(handleNote);
+        int count = returnApplyService.updateStatus(applyId, param);
+        if (count > 0) {
+            return CommonResult.success(count);
+        }
+        return CommonResult.failed("状态更新失败");
+    }
+
     @ApiOperation("Agent调用-获取用户历史退货申请")
     @RequestMapping(value = "/audit/history", method = RequestMethod.GET)
     @ResponseBody

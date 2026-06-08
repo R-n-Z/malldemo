@@ -46,8 +46,11 @@ public class OmsOrderReturnApplyServiceImpl implements OmsOrderReturnApplyServic
     public int updateStatus(Long id, OmsUpdateStatusParam statusParam) {
         Integer status = statusParam.getStatus();
         OmsOrderReturnApply returnApply = new OmsOrderReturnApply();
+        // 查关联订单
+        OmsOrderReturnApply existApply = returnApplyMapper.selectByPrimaryKey(id);
+        Long orderId = existApply != null ? existApply.getOrderId() : null;
         if(status.equals(1)){
-            //确认退货
+            //确认退货 → 订单状态改为退货中(status=4)
             returnApply.setId(id);
             returnApply.setStatus(1);
             returnApply.setReturnAmount(statusParam.getReturnAmount());
@@ -55,20 +58,41 @@ public class OmsOrderReturnApplyServiceImpl implements OmsOrderReturnApplyServic
             returnApply.setHandleTime(new Date());
             returnApply.setHandleMan(statusParam.getHandleMan());
             returnApply.setHandleNote(statusParam.getHandleNote());
+            if (orderId != null) {
+                OmsOrder order = new OmsOrder();
+                order.setId(orderId);
+                order.setStatus(4); // 退货中
+                order.setModifyTime(new Date());
+                orderMapper.updateByPrimaryKeySelective(order);
+            }
         }else if(status.equals(2)){
-            //完成退货
+            //完成退货 → 订单状态改为已关闭(status=5)
             returnApply.setId(id);
             returnApply.setStatus(2);
             returnApply.setReceiveTime(new Date());
             returnApply.setReceiveMan(statusParam.getReceiveMan());
             returnApply.setReceiveNote(statusParam.getReceiveNote());
+            if (orderId != null) {
+                OmsOrder order = new OmsOrder();
+                order.setId(orderId);
+                order.setStatus(5); // 已关闭（退货完成）
+                order.setModifyTime(new Date());
+                orderMapper.updateByPrimaryKeySelective(order);
+            }
         }else if(status.equals(3)){
-            //拒绝退货
+            //拒绝退货 → 订单恢复原状态(status=3已完成/status=2已收货)
             returnApply.setId(id);
             returnApply.setStatus(3);
             returnApply.setHandleTime(new Date());
             returnApply.setHandleMan(statusParam.getHandleMan());
             returnApply.setHandleNote(statusParam.getHandleNote());
+            if (orderId != null) {
+                OmsOrder order = new OmsOrder();
+                order.setId(orderId);
+                order.setStatus(3); // 恢复为已完成
+                order.setModifyTime(new Date());
+                orderMapper.updateByPrimaryKeySelective(order);
+            }
         }else{
             return 0;
         }
