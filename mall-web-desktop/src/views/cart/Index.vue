@@ -44,7 +44,7 @@
 
 <script>
 import { mapState, mapActions } from 'vuex'
-import axios from 'axios'
+import request from '@/api/request'
 
 export default {
   name: 'CartPage',
@@ -81,22 +81,20 @@ export default {
       }
       try {
         var cartIds = this.selectedItems.map(function(i) { return i.id })
-        var res = await axios.post('http://localhost:8085/order/generateOrder', {
+        var res = await request.post('/order/generateOrder', {
           memberReceiveAddressId: 1,
           payType: 1,
           cartIds: cartIds,
           useIntegration: 0
-        }, {
-          headers: { Authorization: 'Bearer ' + this.$store.state.user.token }
         })
-        var data = res.data
-        if (data && data.data && data.data.order && data.data.order.id) {
-          this.$router.push('/pay/' + data.data.order.id)
+        var order = res.data && res.data.order
+        if (order && order.id) {
+          this.$router.push('/pay/' + order.id)
         } else {
           this.$message.error('下单失败，请重试')
         }
       } catch (e) {
-        this.$message.error('下单失败：' + (e.message || '网络错误'))
+        this.$message.error('下单失败，请先登录')
       }
     }
   }

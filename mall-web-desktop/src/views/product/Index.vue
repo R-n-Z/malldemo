@@ -44,7 +44,7 @@
 <script>
 import { getProductDetail } from '@/api/product'
 import { mapActions } from 'vuex'
-import axios from 'axios'
+import request from '@/api/request'
 
 export default {
   name: 'ProductDetail',
@@ -82,25 +82,22 @@ export default {
           this.$router.push('/login')
           return
         }
-        var cartRes = await axios.get('http://localhost:8085/cart/list', {
-          headers: { Authorization: 'Bearer ' + token }
-        })
-        var items = cartRes.data.data || []
+        // 2. 获取购物车列表拿到新加入的 cartId
+        var cartRes = await request.get('/cart/list')
+        var items = cartRes.data || []
         if (items.length === 0) {
           this.$message.error('加购失败，请重试')
           return
         }
         var cartId = items[items.length - 1].id
         // 3. 直接生成订单
-        var orderRes = await axios.post('http://localhost:8085/order/generateOrder', {
+        var orderRes = await request.post('/order/generateOrder', {
           memberReceiveAddressId: 1,
           payType: 1,
           cartIds: [cartId],
           useIntegration: 0
-        }, {
-          headers: { Authorization: 'Bearer ' + token }
         })
-        var orderId = orderRes.data && orderRes.data.data && orderRes.data.data.order && orderRes.data.data.order.id
+        var orderId = orderRes.data && orderRes.data.order && orderRes.data.order.id
         if (orderId) {
           this.$router.push('/pay/' + orderId)
         } else {
