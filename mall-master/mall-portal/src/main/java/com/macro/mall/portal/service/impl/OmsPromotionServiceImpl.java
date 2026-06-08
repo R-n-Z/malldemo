@@ -37,6 +37,10 @@ public class OmsPromotionServiceImpl implements OmsPromotionService {
             Long productId = entry.getKey();
             PromotionProduct promotionProduct = getPromotionProductById(productId, promotionProductList);
             List<OmsCartItem> itemList = entry.getValue();
+            if (promotionProduct == null) {
+                handleNoReduce(cartPromotionItemList, itemList, promotionProductList.isEmpty() ? null : promotionProductList.get(0));
+                continue;
+            }
             Integer promotionType = promotionProduct.getPromotionType();
             if (promotionType == 1) {
                 //单品促销
@@ -162,12 +166,15 @@ public class OmsPromotionServiceImpl implements OmsPromotionService {
             BeanUtils.copyProperties(item,cartPromotionItem);
             cartPromotionItem.setPromotionMessage("无优惠");
             cartPromotionItem.setReduceAmount(new BigDecimal(0));
-            PmsSkuStock skuStock = getOriginalPrice(promotionProduct,item.getProductSkuId());
-            if(skuStock!=null){
-                cartPromotionItem.setRealStock(skuStock.getStock()-skuStock.getLockStock());
+            if (promotionProduct != null) {
+                PmsSkuStock skuStock = getOriginalPrice(promotionProduct,item.getProductSkuId());
+                if(skuStock!=null){
+                    cartPromotionItem.setRealStock(skuStock.getStock()-skuStock.getLockStock());
+                    cartPromotionItem.setPrice(skuStock.getPrice());
+                }
+                cartPromotionItem.setIntegration(promotionProduct.getGiftPoint());
+                cartPromotionItem.setGrowth(promotionProduct.getGiftGrowth());
             }
-            cartPromotionItem.setIntegration(promotionProduct.getGiftPoint());
-            cartPromotionItem.setGrowth(promotionProduct.getGiftGrowth());
             cartPromotionItemList.add(cartPromotionItem);
         }
     }
@@ -251,6 +258,10 @@ public class OmsPromotionServiceImpl implements OmsPromotionService {
      * 获取商品的原价
      */
     private PmsSkuStock getOriginalPrice(PromotionProduct promotionProduct, Long productSkuId) {
+        // productSkuId 为 null 时取第一个 SKU 作为默认
+        if (productSkuId == null && !promotionProduct.getSkuStockList().isEmpty()) {
+            return promotionProduct.getSkuStockList().get(0);
+        }
         for (PmsSkuStock skuStock : promotionProduct.getSkuStockList()) {
             if (productSkuId.equals(skuStock.getId())) {
                 return skuStock;

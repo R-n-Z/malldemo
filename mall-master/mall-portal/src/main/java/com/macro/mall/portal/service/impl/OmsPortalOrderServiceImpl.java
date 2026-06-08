@@ -774,9 +774,24 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
      */
     private void lockStock(List<CartPromotionItem> cartPromotionItemList) {
         for (CartPromotionItem cartPromotionItem : cartPromotionItemList) {
-            PmsSkuStock skuStock = skuStockMapper.selectByPrimaryKey(cartPromotionItem.getProductSkuId());
+            Long skuId = cartPromotionItem.getProductSkuId();
+            // productSkuId 为 null 时，查找该商品的第一个有效 SKU
+            if (skuId == null) {
+                PmsSkuStockExample example = new PmsSkuStockExample();
+                example.createCriteria().andProductIdEqualTo(cartPromotionItem.getProductId());
+                List<PmsSkuStock> skuList = skuStockMapper.selectByExample(example);
+                if (skuList.isEmpty()) {
+                    Asserts.fail("库存不足，无法下单");
+                }
+                skuId = skuList.get(0).getId();
+                cartPromotionItem.setProductSkuId(skuId);
+            }
+            PmsSkuStock skuStock = skuStockMapper.selectByPrimaryKey(skuId);
+            if (skuStock == null) {
+                Asserts.fail("库存不足，无法下单");
+            }
             skuStock.setLockStock(skuStock.getLockStock() + cartPromotionItem.getQuantity());
-            int count = portalOrderDao.lockStockBySkuId(cartPromotionItem.getProductSkuId(),cartPromotionItem.getQuantity());
+            int count = portalOrderDao.lockStockBySkuId(skuId, cartPromotionItem.getQuantity());
             if(count==0){
                 Asserts.fail("库存不足，无法下单");
             }
