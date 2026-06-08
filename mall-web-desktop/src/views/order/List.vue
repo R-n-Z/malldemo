@@ -49,7 +49,7 @@
         <div class="order-actions">
           <el-button size="small" plain @click="$router.push(`/order/${order.id}`)">查看详情</el-button>
           <el-button v-if="order.status === 0" type="primary" size="small" @click="$router.push(`/pay/${order.id}`)">去付款</el-button>
-          <el-button v-if="order.status === 2 || order.status === 3" type="warning" size="small" plain @click="$router.push(`/order/return/${order.id}`)">申请退货</el-button>
+          <el-button v-if="order.status >= 1 && order.status <= 3" type="warning" size="small" plain @click="$router.push(`/order/return/${order.id}`)">申请退货</el-button>
         </div>
       </div>
     </el-card>
