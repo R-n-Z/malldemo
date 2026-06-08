@@ -44,6 +44,7 @@
 <script>
 import { getProductDetail } from '@/api/product'
 import { mapActions } from 'vuex'
+import axios from 'axios'
 
 export default {
   name: 'ProductDetail',
@@ -69,10 +70,46 @@ export default {
       this.addItem({ productId: this.product.id, skuId: null, quantity: this.quantity })
       this.$message.success('已加入购物车')
     },
-    buyNow() {
+    async buyNow() {
       if (!this.product.id) return
-      this.addItem({ productId: this.product.id, skuId: null, quantity: this.quantity })
-      this.$router.push('/cart')
+      try {
+        // 1. 先加入购物车（让后端填充商品详情和 SKU）
+        await this.$store.dispatch('cart/addItem', { productId: this.product.id, skuId: null, quantity: this.quantity })
+        // 2. 获取刚加入的购物车项
+        var token = this.$store.state.user.token
+        if (!token) {
+          this.$message.warning('请先登录')
+          this.$router.push('/login')
+          return
+        }
+        var cartRes = await axios.get('http://localhost:8085/cart/list', {
+          headers: { Authorization: 'Bearer ' + token }
+        })
+        var items = cartRes.data.data || []
+        if (items.length === 0) {
+          this.$message.error('加购失败，请重试')
+          return
+        }
+        var cartId = items[items.length - 1].id
+        // 3. 直接生成订单
+        var orderRes = await axios.post('http://localhost:8085/order/generateOrder', {
+          memberReceiveAddressId: 1,
+          payType: 1,
+          cartIds: [cartId],
+          useIntegration: 0
+        }, {
+          headers: { Authorization: 'Bearer ' + token }
+        })
+        var orderId = orderRes.data && orderRes.data.data && orderRes.data.data.order && orderRes.data.data.order.id
+        if (orderId) {
+          this.$router.push('/pay/' + orderId)
+        } else {
+          this.$message.error('下单失败，请重试')
+        }
+      } catch (e) {
+        this.$message.error('下单失败，请先登录')
+        this.$router.push('/login')
+      }
     }
   }
 }
