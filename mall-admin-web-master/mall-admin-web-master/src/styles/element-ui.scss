@@ -1,4 +1,8 @@
- //to reset element-ui default css
+/* ========================================
+   Element UI 组件样式覆盖 — Modern Minimalist
+   ======================================== */
+
+/* ── 全局重置 ── */
 .el-upload {
   input[type="file"] {
     display: none !important;
@@ -9,21 +13,407 @@
   display: none;
 }
 
-//暂时性解决diolag 问题 https://github.com/ElemeFE/element/issues/2461
+/* ── Dialog 修复 ── */
 .el-dialog {
   transform: none;
   left: 0;
   position: relative;
   margin: 0 auto;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-lg) !important;
+
+  .el-dialog__header {
+    padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-md);
+    border-bottom: 1px solid var(--color-border-light);
+
+    .el-dialog__title {
+      font-size: var(--font-size-md);
+      font-weight: 600;
+      color: var(--color-text-primary);
+    }
+  }
+
+  .el-dialog__body {
+    padding: var(--spacing-lg);
+  }
+
+  .el-dialog__footer {
+    padding: var(--spacing-md) var(--spacing-lg) var(--spacing-lg);
+    border-top: 1px solid var(--color-border-light);
+  }
 }
 
-//element ui upload
+/* ── Button ── */
+.el-button {
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+  transition: all var(--transition-fast);
+  letter-spacing: 0.02em;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &--primary {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+
+    &:hover,
+    &:focus {
+      background-color: var(--color-primary-hover);
+      border-color: var(--color-primary-hover);
+    }
+  }
+
+  &--success {
+    background-color: var(--color-success);
+    border-color: var(--color-success);
+  }
+
+  &--warning {
+    background-color: var(--color-warning);
+    border-color: var(--color-warning);
+  }
+
+  &--danger {
+    background-color: var(--color-danger);
+    border-color: var(--color-danger);
+  }
+}
+
+/* ── Card ── */
+.el-card {
+  border-radius: var(--radius-base) !important;
+  box-shadow: var(--shadow-sm) !important;
+  border: 1px solid var(--color-border-light) !important;
+  transition: box-shadow var(--transition-base);
+
+  &:hover {
+    box-shadow: var(--shadow-base) !important;
+  }
+
+  .el-card__header {
+    padding: var(--spacing-md) var(--spacing-lg);
+    border-bottom: 1px solid var(--color-border-light);
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+
+  .el-card__body {
+    padding: var(--spacing-lg);
+  }
+}
+
+/* ── Table ── */
+.el-table {
+  border-radius: var(--radius-base);
+  overflow: hidden;
+
+  th.el-table__cell {
+    background-color: var(--color-bg-page);
+    color: var(--color-text-regular);
+    font-weight: 600;
+    font-size: var(--font-size-sm);
+    border-bottom: 1px solid var(--color-border-base);
+    padding: var(--spacing-base) 0;
+  }
+
+  .el-table__body tr:hover > td {
+    background-color: var(--color-bg-hover);
+  }
+
+  .el-table__body tr {
+    transition: background-color var(--transition-fast);
+  }
+
+  td.el-table__cell {
+    border-bottom: 1px solid var(--color-border-light);
+    padding: var(--spacing-base) 0;
+  }
+
+  .el-table__fixed-right::before,
+  .el-table__fixed::before {
+    background-color: transparent;
+  }
+
+  /* 条纹行 */
+  &--striped .el-table__body tr.el-table__row--striped td {
+    background-color: #FAFBFC;
+  }
+}
+
+/* ── Pagination ── */
+.el-pagination {
+  .el-pager li {
+    border-radius: var(--radius-sm);
+    font-weight: 500;
+    transition: all var(--transition-fast);
+
+    &:hover {
+      color: var(--color-primary);
+    }
+
+    &.active {
+      background-color: var(--color-primary);
+      color: #fff;
+    }
+  }
+
+  .btn-prev,
+  .btn-next {
+    border-radius: var(--radius-sm);
+  }
+}
+
+/* ── Input / Select / DatePicker ── */
+.el-input__inner {
+  border-radius: var(--radius-sm);
+  border-color: var(--color-border-input);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+
+  &:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px var(--color-primary-bg);
+  }
+
+  &:hover {
+    border-color: var(--color-primary-light);
+  }
+}
+
+.el-textarea__inner {
+  border-radius: var(--radius-sm);
+  border-color: var(--color-border-input);
+
+  &:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px var(--color-primary-bg);
+  }
+}
+
+.el-select .el-input.is-focus .el-input__inner {
+  border-color: var(--color-primary);
+}
+
+.el-cascader .el-input.is-focus .el-input__inner {
+  border-color: var(--color-primary);
+}
+
+/* ── Form ── */
+.el-form-item__label {
+  color: var(--color-text-regular);
+  font-weight: 500;
+}
+
+/* ── Tag ── */
+.el-tag {
+  border-radius: var(--radius-sm);
+  border: none;
+  font-weight: 500;
+
+  &--primary {
+    background-color: var(--color-primary-bg);
+    color: var(--color-primary);
+  }
+
+  &--success {
+    background-color: var(--color-success-bg);
+    color: var(--color-success);
+  }
+
+  &--warning {
+    background-color: var(--color-warning-bg);
+    color: var(--color-warning);
+  }
+
+  &--danger {
+    background-color: var(--color-danger-bg);
+    color: var(--color-danger);
+  }
+}
+
+/* ── Tabs ── */
+.el-tabs__header {
+  margin-bottom: var(--spacing-md);
+}
+
+.el-tabs__nav-wrap::after {
+  height: 1px;
+  background-color: var(--color-border-light);
+}
+
+.el-tabs__item {
+  font-weight: 500;
+  transition: color var(--transition-fast);
+
+  &.is-active {
+    color: var(--color-primary);
+  }
+
+  &:hover {
+    color: var(--color-primary);
+  }
+}
+
+.el-tabs__active-bar {
+  background-color: var(--color-primary);
+  height: 2px;
+}
+
+/* ── Menu (导航栏水平菜单) ── */
+.navbar.el-menu--horizontal {
+  border-bottom: 1px solid var(--color-border-light);
+  box-shadow: var(--shadow-sm);
+
+  > .el-menu-item {
+    border-bottom: 2px solid transparent;
+
+    &.is-active {
+      border-bottom-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+  }
+}
+
+/* ── Breadcrumb ── */
+.el-breadcrumb__inner {
+  font-weight: 500;
+  transition: color var(--transition-fast);
+
+  &:hover {
+    color: var(--color-primary);
+  }
+}
+
+/* ── Dropdown ── */
+.el-dropdown-menu {
+  border-radius: var(--radius-base);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--color-border-light);
+  padding: var(--spacing-xs) 0;
+
+  .el-dropdown-menu__item {
+    border-radius: var(--radius-sm);
+    margin: 2px var(--spacing-xs);
+    padding: var(--spacing-sm) var(--spacing-md);
+    transition: all var(--transition-fast);
+
+    &:hover {
+      background-color: var(--color-bg-hover);
+      color: var(--color-text-primary);
+    }
+  }
+}
+
+/* ── Message Box ── */
+.el-message-box {
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  border: none;
+
+  .el-message-box__header {
+    padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-md);
+  }
+
+  .el-message-box__content {
+    padding: var(--spacing-md) var(--spacing-lg);
+  }
+
+  .el-message-box__btns {
+    padding: var(--spacing-md) var(--spacing-lg) var(--spacing-lg);
+  }
+}
+
+/* ── Message (通知) ── */
+.el-message {
+  border-radius: var(--radius-base);
+  box-shadow: var(--shadow-md);
+  border: none;
+}
+
+/* ── Switch ── */
+.el-switch.is-checked .el-switch__core {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+/* ── Checkbox ── */
+.el-checkbox__input.is-checked .el-checkbox__inner,
+.el-checkbox__input.is-indeterminate .el-checkbox__inner {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.el-checkbox__input.is-checked + .el-checkbox__label {
+  color: var(--color-primary);
+}
+
+/* ── Radio ── */
+.el-radio__input.is-checked .el-radio__inner {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.el-radio__input.is-checked + .el-radio__label {
+  color: var(--color-primary);
+}
+
+/* ── Upload ── */
 .upload-container {
   .el-upload {
     width: 100%;
     .el-upload-dragger {
       width: 100%;
       height: 200px;
+      border-radius: var(--radius-base);
+      border: 2px dashed var(--color-border-base);
+      transition: border-color var(--transition-fast);
+
+      &:hover {
+        border-color: var(--color-primary);
+      }
     }
   }
+}
+
+/* ── DatePicker 范围分隔符 ── */
+.el-date-editor .el-range-separator {
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+/* ── Step ── */
+.el-step__head.is-finish .el-step__icon {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.el-step__title.is-finish {
+  color: var(--color-primary);
+}
+
+/* ── Loading / Progress ── */
+.el-progress-bar__inner {
+  background-color: var(--color-primary);
+}
+
+/* ── Tree ── */
+.el-tree-node__content:hover {
+  background-color: var(--color-bg-hover);
+}
+
+.el-tree-node.is-current > .el-tree-node__content {
+  background-color: var(--color-primary-bg);
+}
+
+/* ── Popover ── */
+.el-popover {
+  border-radius: var(--radius-base);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--color-border-light);
 }

@@ -1,6 +1,6 @@
 <template>
   <section class="app-main">
-    <transition name="fade" mode="out-in">
+    <transition name="fade-transform" mode="out-in">
       <!-- <router-view :key="key"></router-view> -->
       <router-view></router-view>
     </transition>

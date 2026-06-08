@@ -158,28 +158,28 @@ export default {
 .session-list { flex: 1; overflow-y: auto; }
 .session-item { padding: 14px 20px; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
 .session-item:hover { background: #f5f7fa; }
-.session-item.active { background: #ecf5ff; }
+.session-item.active { background: #F0F5FF; }
 .session-user { display: flex; justify-content: space-between; margin-bottom: 6px; }
 .user-name { font-weight: bold; font-size: 14px; }
 .session-time { font-size: 12px; color: #999; }
-.session-product { font-size: 12px; color: #409EFF; margin-bottom: 4px; }
+.session-product { font-size: 12px; color: #4F8CFF; margin-bottom: 4px; }
 .session-last { font-size: 12px; color: #999; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .empty { text-align: center; color: #999; padding: 40px; }
 .chat-panel { flex: 1; display: flex; flex-direction: column; }
 .no-session { flex: 1; display: flex; align-items: center; justify-content: center; color: #999; font-size: 16px; }
 .chat-header { padding: 12px 20px; border-bottom: 1px solid #eee; display: flex; align-items: center; gap: 10px; font-weight: bold; }
-.product-tag { font-size: 12px; color: #409EFF; background: #ecf5ff; padding: 2px 8px; border-radius: 4px; font-weight: normal; }
+.product-tag { font-size: 12px; color: #4F8CFF; background: #F0F5FF; padding: 2px 8px; border-radius: 4px; font-weight: normal; }
 .header-actions { margin-left: auto; display: flex; gap: 8px; }
 .chat-messages { flex: 1; overflow-y: auto; padding: 20px; }
 .msg { margin-bottom: 20px; }
 .msg-user { text-align: right; }
-.msg-user .msg-bubble { background: #409EFF; color: #fff; display: inline-block; }
+.msg-user .msg-bubble { background: #4F8CFF; color: #fff; display: inline-block; }
 .msg-admin .msg-bubble { background: #f0f0f0; color: #333; display: inline-block; }
 .msg-bubble { max-width: 60%; padding: 10px 16px; border-radius: 8px; font-size: 14px; word-break: break-all; }
 .msg-bubble.recalled { background: #e0e0e0 !important; color: #999 !important; font-style: italic; }
 .msg-info { font-size: 12px; color: #999; margin-top: 4px; display: flex; align-items: center; gap: 4px; }
 .msg-actions { margin-left: 8px; display: inline-flex; gap: 6px; }
 .msg-actions i { cursor: pointer; font-size: 14px; color: #999; }
-.msg-actions i:hover { color: #409EFF; }
+.msg-actions i:hover { color: #4F8CFF; }
 .chat-input { padding: 12px 20px; border-top: 1px solid #eee; display: flex; gap: 10px; }
 </style>

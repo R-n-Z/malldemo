@@ -1,219 +1,245 @@
 <template>
-  <div class="app-container">
-    <div class="total-layout">
-      <el-row :gutter="20">
-        <el-col :span="6">
-          <div class="total-frame">
-            <img :src="img_home_order" class="total-icon">
-            <div class="total-title">今日订单总数</div>
-            <div class="total-value">200</div>
+  <div class="dashboard-container">
+    <!-- 统计卡片 -->
+    <div class="stats-row">
+      <div class="stats-card">
+        <div class="stats-icon-wrapper icon-blue">
+          <svg-icon icon-class="order" class="stats-icon"></svg-icon>
+        </div>
+        <div class="stats-info">
+          <div class="stats-label">今日订单总数</div>
+          <div class="stats-value">200</div>
+          <div class="stats-trend trend-up">
+            <span class="trend-arrow">↑</span> 12%
+            <span class="trend-compare">vs 昨日</span>
           </div>
-        </el-col>
-        <el-col :span="6">
-          <div class="total-frame">
-            <img :src="img_home_today_amount" class="total-icon">
-            <div class="total-title">今日销售总额</div>
-            <div class="total-value">￥5000.00</div>
+        </div>
+      </div>
+
+      <div class="stats-card">
+        <div class="stats-icon-wrapper icon-green">
+          <svg-icon icon-class="money" class="stats-icon"></svg-icon>
+        </div>
+        <div class="stats-info">
+          <div class="stats-label">今日销售总额</div>
+          <div class="stats-value">¥5,000</div>
+          <div class="stats-trend trend-up">
+            <span class="trend-arrow">↑</span> 8.5%
+            <span class="trend-compare">vs 昨日</span>
           </div>
-        </el-col>
-        <el-col :span="6">
-          <div class="total-frame">
-            <img :src="img_home_yesterday_amount" class="total-icon">
-            <div class="total-title">昨日销售总额</div>
-            <div class="total-value">￥5000.00</div>
+        </div>
+      </div>
+
+      <div class="stats-card">
+        <div class="stats-icon-wrapper icon-orange">
+          <svg-icon icon-class="money" class="stats-icon"></svg-icon>
+        </div>
+        <div class="stats-info">
+          <div class="stats-label">昨日销售总额</div>
+          <div class="stats-value">¥4,600</div>
+          <div class="stats-trend trend-down">
+            <span class="trend-arrow">↓</span> 3.2%
+            <span class="trend-compare">vs 前日</span>
           </div>
-        </el-col>
-        <!--<el-col :span="6">-->
-          <!--<div class="total-frame">-->
-            <!--<svg-icon icon-class="total-week" class="total-icon">-->
-            <!--</svg-icon>-->
-            <!--<div class="total-title">近7天销售总额</div>-->
-            <!--<div class="total-value">￥50000.00</div>-->
-          <!--</div>-->
-        <!--</el-col>-->
-      </el-row>
-    </div>
-    <div class="un-handle-layout">
-      <div class="layout-title">待处理事务</div>
-      <div class="un-handle-content">
-        <el-row :gutter="20">
-          <el-col :span="8">
-            <div class="un-handle-item">
-              <span class="font-medium">待付款订单</span>
-              <span style="float: right" class="color-danger">(10)</span>
-            </div>
-          </el-col>
-          <el-col :span="8">
-            <div class="un-handle-item">
-              <span class="font-medium">已完成订单</span>
-              <span style="float: right" class="color-danger">(10)</span>
-            </div>
-          </el-col>
-          <el-col :span="8">
-            <div class="un-handle-item">
-              <span class="font-medium">待确认收货订单</span>
-              <span style="float: right" class="color-danger">(10)</span>
-            </div>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="8">
-            <div class="un-handle-item">
-              <span class="font-medium">待发货订单</span>
-              <span style="float: right" class="color-danger">(10)</span>
-            </div>
-          </el-col>
-          <el-col :span="8">
-            <div class="un-handle-item">
-              <span class="font-medium">新缺货登记</span>
-              <span style="float: right" class="color-danger">(10)</span>
-            </div>
-          </el-col>
-          <el-col :span="8">
-            <div class="un-handle-item">
-              <span class="font-medium">待处理退款申请</span>
-              <span style="float: right" class="color-danger">(10)</span>
-            </div>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="8">
-            <div class="un-handle-item">
-              <span class="font-medium">已发货订单</span>
-              <span style="float: right" class="color-danger">(10)</span>
-            </div>
-          </el-col>
-          <el-col :span="8">
-            <div class="un-handle-item">
-              <span class="font-medium">待处理退货订单</span>
-              <span style="float: right" class="color-danger">(10)</span>
-            </div>
-          </el-col>
-          <el-col :span="8">
-            <div class="un-handle-item">
-              <span class="font-medium">广告位即将到期</span>
-              <span style="float: right" class="color-danger">(10)</span>
-            </div>
-          </el-col>
-        </el-row>
+        </div>
+      </div>
+
+      <div class="stats-card">
+        <div class="stats-icon-wrapper icon-purple">
+          <svg-icon icon-class="user" class="stats-icon"></svg-icon>
+        </div>
+        <div class="stats-info">
+          <div class="stats-label">今日新增用户</div>
+          <div class="stats-value">86</div>
+          <div class="stats-trend trend-up">
+            <span class="trend-arrow">↑</span> 22%
+            <span class="trend-compare">vs 昨日</span>
+          </div>
+        </div>
       </div>
     </div>
-    <div class="overview-layout">
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <div class="out-border">
-            <div class="layout-title">商品总览</div>
-            <div style="padding: 40px">
-              <el-row>
-                <el-col :span="6" class="color-danger overview-item-value">100</el-col>
-                <el-col :span="6" class="color-danger overview-item-value">400</el-col>
-                <el-col :span="6" class="color-danger overview-item-value">50</el-col>
-                <el-col :span="6" class="color-danger overview-item-value">500</el-col>
-              </el-row>
-              <el-row class="font-medium">
-                <el-col :span="6" class="overview-item-title">已下架</el-col>
-                <el-col :span="6" class="overview-item-title">已上架</el-col>
-                <el-col :span="6" class="overview-item-title">库存紧张</el-col>
-                <el-col :span="6" class="overview-item-title">全部商品</el-col>
-              </el-row>
+
+    <!-- 待处理事务 + 概览 -->
+    <div class="main-grid">
+      <!-- 待处理事务 -->
+      <div class="panel panel-tasks">
+        <div class="panel-header">
+          <h3 class="panel-title">待处理事务</h3>
+        </div>
+        <div class="task-list">
+          <div class="task-item">
+            <div class="task-left">
+              <span class="task-dot dot-danger"></span>
+              <span class="task-name">待付款订单</span>
             </div>
+            <span class="task-count">10</span>
           </div>
-        </el-col>
-        <el-col :span="12">
-          <div class="out-border">
-            <div class="layout-title">用户总览</div>
-            <div style="padding: 40px">
-              <el-row>
-                <el-col :span="6" class="color-danger overview-item-value">100</el-col>
-                <el-col :span="6" class="color-danger overview-item-value">200</el-col>
-                <el-col :span="6" class="color-danger overview-item-value">1000</el-col>
-                <el-col :span="6" class="color-danger overview-item-value">5000</el-col>
-              </el-row>
-              <el-row class="font-medium">
-                <el-col :span="6" class="overview-item-title">今日新增</el-col>
-                <el-col :span="6" class="overview-item-title">昨日新增</el-col>
-                <el-col :span="6" class="overview-item-title">本月新增</el-col>
-                <el-col :span="6" class="overview-item-title">会员总数</el-col>
-              </el-row>
+          <div class="task-item">
+            <div class="task-left">
+              <span class="task-dot dot-warning"></span>
+              <span class="task-name">待发货订单</span>
             </div>
+            <span class="task-count">10</span>
           </div>
-        </el-col>
-      </el-row>
+          <div class="task-item">
+            <div class="task-left">
+              <span class="task-dot dot-success"></span>
+              <span class="task-name">已完成订单</span>
+            </div>
+            <span class="task-count">10</span>
+          </div>
+          <div class="task-item">
+            <div class="task-left">
+              <span class="task-dot dot-info"></span>
+              <span class="task-name">待确认收货</span>
+            </div>
+            <span class="task-count">10</span>
+          </div>
+          <div class="task-item">
+            <div class="task-left">
+              <span class="task-dot dot-danger"></span>
+              <span class="task-name">待处理退款</span>
+            </div>
+            <span class="task-count">10</span>
+          </div>
+          <div class="task-item">
+            <div class="task-left">
+              <span class="task-dot dot-warning"></span>
+              <span class="task-name">待处理退货</span>
+            </div>
+            <span class="task-count">10</span>
+          </div>
+          <div class="task-item">
+            <div class="task-left">
+              <span class="task-dot dot-info"></span>
+              <span class="task-name">新缺货登记</span>
+            </div>
+            <span class="task-count">10</span>
+          </div>
+          <div class="task-item">
+            <div class="task-left">
+              <span class="task-dot dot-warning"></span>
+              <span class="task-name">广告位到期</span>
+            </div>
+            <span class="task-count">10</span>
+          </div>
+          <div class="task-item">
+            <div class="task-left">
+              <span class="task-dot dot-success"></span>
+              <span class="task-name">已发货订单</span>
+            </div>
+            <span class="task-count">10</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 商品总览 -->
+      <div class="panel panel-overview">
+        <div class="panel-header">
+          <h3 class="panel-title">商品总览</h3>
+        </div>
+        <div class="overview-grid">
+          <div class="overview-item">
+            <div class="overview-number color-danger">100</div>
+            <div class="overview-label">已下架</div>
+          </div>
+          <div class="overview-item">
+            <div class="overview-number color-success">400</div>
+            <div class="overview-label">已上架</div>
+          </div>
+          <div class="overview-item">
+            <div class="overview-number color-warning">50</div>
+            <div class="overview-label">库存紧张</div>
+          </div>
+          <div class="overview-item">
+            <div class="overview-number color-main">500</div>
+            <div class="overview-label">全部商品</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 用户总览 -->
+      <div class="panel panel-overview">
+        <div class="panel-header">
+          <h3 class="panel-title">用户总览</h3>
+        </div>
+        <div class="overview-grid">
+          <div class="overview-item">
+            <div class="overview-number color-main">100</div>
+            <div class="overview-label">今日新增</div>
+          </div>
+          <div class="overview-item">
+            <div class="overview-number color-success">200</div>
+            <div class="overview-label">昨日新增</div>
+          </div>
+          <div class="overview-item">
+            <div class="overview-number color-warning">1,000</div>
+            <div class="overview-label">本月新增</div>
+          </div>
+          <div class="overview-item">
+            <div class="overview-number color-main">5,000</div>
+            <div class="overview-label">会员总数</div>
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="statistics-layout">
-      <div class="layout-title">订单统计</div>
-      <el-row>
-        <el-col :span="4">
-          <div style="padding: 20px">
-            <div>
-              <div style="color: #909399;font-size: 14px">本月订单总数</div>
-              <div style="color: #606266;font-size: 24px;padding: 10px 0">10000</div>
-              <div>
-                <span class="color-success" style="font-size: 14px">+10%</span>
-                <span style="color: #C0C4CC;font-size: 14px">同比上月</span>
-              </div>
-            </div>
-            <div style="margin-top: 20px;">
-              <div style="color: #909399;font-size: 14px">本周订单总数</div>
-              <div style="color: #606266;font-size: 24px;padding: 10px 0">1000</div>
-              <div>
-                <span class="color-danger" style="font-size: 14px">-10%</span>
-                <span style="color: #C0C4CC;font-size: 14px">同比上周</span>
-              </div>
-            </div>
-            <div style="margin-top: 20px;">
-              <div style="color: #909399;font-size: 14px">本月销售总额</div>
-              <div style="color: #606266;font-size: 24px;padding: 10px 0">100000</div>
-              <div>
-                <span class="color-success" style="font-size: 14px">+10%</span>
-                <span style="color: #C0C4CC;font-size: 14px">同比上月</span>
-              </div>
-            </div>
-            <div style="margin-top: 20px;">
-              <div style="color: #909399;font-size: 14px">本周销售总额</div>
-              <div style="color: #606266;font-size: 24px;padding: 10px 0">50000</div>
-              <div>
-                <span class="color-danger" style="font-size: 14px">-10%</span>
-                <span style="color: #C0C4CC;font-size: 14px">同比上周</span>
-              </div>
-            </div>
+
+    <!-- 订单统计 -->
+    <div class="panel panel-chart">
+      <div class="panel-header">
+        <h3 class="panel-title">订单统计</h3>
+        <el-date-picker
+          style="width: 260px"
+          size="small"
+          v-model="orderCountDate"
+          type="daterange"
+          align="right"
+          unlink-panels
+          range-separator="至"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+          @change="handleDateChange"
+          :picker-options="pickerOptions">
+        </el-date-picker>
+      </div>
+      <div class="chart-wrapper">
+        <div class="chart-metrics">
+          <div class="metric-item">
+            <div class="metric-label">本月订单总数</div>
+            <div class="metric-value">10,000</div>
+            <div class="metric-trend trend-up">+10% <span class="trend-compare">同比上月</span></div>
           </div>
-        </el-col>
-        <el-col :span="20">
-          <div style="padding: 10px;border-left:1px solid #DCDFE6">
-            <el-date-picker
-              style="float: right;z-index: 1"
-              size="small"
-              v-model="orderCountDate"
-              type="daterange"
-              align="right"
-              unlink-panels
-              range-separator="至"
-              start-placeholder="开始日期"
-              end-placeholder="结束日期"
-              @change="handleDateChange"
-              :picker-options="pickerOptions">
-            </el-date-picker>
-            <div>
-              <ve-line
-                :data="chartData"
-                :legend-visible="false"
-                :loading="loading"
-                :data-empty="dataEmpty"
-                :settings="chartSettings"></ve-line>
-            </div>
+          <div class="metric-item">
+            <div class="metric-label">本周订单总数</div>
+            <div class="metric-value">1,000</div>
+            <div class="metric-trend trend-down">-10% <span class="trend-compare">同比上周</span></div>
           </div>
-        </el-col>
-      </el-row>
+          <div class="metric-item">
+            <div class="metric-label">本月销售总额</div>
+            <div class="metric-value">¥100,000</div>
+            <div class="metric-trend trend-up">+10% <span class="trend-compare">同比上月</span></div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-label">本周销售总额</div>
+            <div class="metric-value">¥50,000</div>
+            <div class="metric-trend trend-down">-10% <span class="trend-compare">同比上周</span></div>
+          </div>
+        </div>
+        <div class="chart-main">
+          <ve-line
+            :data="chartData"
+            :legend-visible="false"
+            :loading="loading"
+            :data-empty="dataEmpty"
+            :settings="chartSettings"></ve-line>
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 <script>
   import {str2Date} from '@/utils/date';
-  import img_home_order from '@/assets/images/home_order.png';
-  import img_home_today_amount from '@/assets/images/home_today_amount.png';
-  import img_home_yesterday_amount from '@/assets/images/home_yesterday_amount.png';
   const DATA_FROM_BACKEND = {
     columns: ['date', 'orderCount','orderAmount'],
     rows: [
@@ -267,9 +293,6 @@
         },
         loading: false,
         dataEmpty: false,
-        img_home_order,
-        img_home_today_amount,
-        img_home_yesterday_amount
       }
     },
     created(){
@@ -309,92 +332,281 @@
 </script>
 
 <style scoped>
-  .app-container {
-    margin-top: 40px;
-    margin-left: 120px;
-    margin-right: 120px;
-  }
+.dashboard-container {
+  padding: var(--spacing-lg);
+}
 
-  .address-layout {
-  }
+/* ── 统计卡片行 ── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+}
 
-  .total-layout {
-    margin-top: 20px;
-  }
+.stats-card {
+  background: var(--color-bg-container);
+  border-radius: var(--radius-base);
+  padding: var(--spacing-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-base);
+  cursor: pointer;
+}
 
-  .total-frame {
-    border: 1px solid #DCDFE6;
-    padding: 20px;
-    height: 100px;
-  }
+.stats-card:hover {
+  box-shadow: var(--shadow-base);
+  transform: translateY(-2px);
+}
 
-  .total-icon {
-    color: #409EFF;
-    width: 60px;
-    height: 60px;
-  }
+.stats-icon-wrapper {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-base);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
 
-  .total-title {
-    position: relative;
-    font-size: 16px;
-    color: #909399;
-    left: 70px;
-    top: -50px;
-  }
+.stats-icon-wrapper .stats-icon {
+  width: 24px;
+  height: 24px;
+  color: #fff;
+}
 
-  .total-value {
-    position: relative;
-    font-size: 18px;
-    color: #606266;
-    left: 70px;
-    top: -40px;
-  }
+.icon-blue { background: linear-gradient(135deg, #4F8CFF, #6BA3FF); }
+.icon-green { background: linear-gradient(135deg, #52C41A, #73D13D); }
+.icon-orange { background: linear-gradient(135deg, #FAAD14, #FFC53D); }
+.icon-purple { background: linear-gradient(135deg, #9254DE, #B37FEB); }
 
-  .un-handle-layout {
-    margin-top: 20px;
-    border: 1px solid #DCDFE6;
-  }
+.stats-info {
+  flex: 1;
+  min-width: 0;
+}
 
-  .layout-title {
-    color: #606266;
-    padding: 15px 20px;
-    background: #F2F6FC;
-    font-weight: bold;
-  }
+.stats-label {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  margin-bottom: 4px;
+}
 
-  .un-handle-content {
-    padding: 20px 40px;
-  }
+.stats-value {
+  font-size: var(--font-size-xxl);
+  font-weight: 700;
+  color: var(--color-text-primary);
+  line-height: 1.3;
+}
 
-  .un-handle-item {
-    border-bottom: 1px solid #EBEEF5;
-    padding: 10px;
-  }
+.stats-trend {
+  font-size: var(--font-size-xs);
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
 
-  .overview-layout {
-    margin-top: 20px;
-  }
+.trend-up { color: var(--color-success); }
+.trend-down { color: var(--color-danger); }
 
-  .overview-item-value {
-    font-size: 24px;
-    text-align: center;
-  }
+.trend-arrow {
+  font-weight: 600;
+}
 
-  .overview-item-title {
-    margin-top: 10px;
-    text-align: center;
-  }
+.trend-compare {
+  color: var(--color-text-placeholder);
+  margin-left: 2px;
+}
 
-  .out-border {
-    border: 1px solid #DCDFE6;
-  }
+/* ── 主内容网格 ── */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+}
 
-  .statistics-layout {
-    margin-top: 20px;
-    border: 1px solid #DCDFE6;
+/* ── Panel 通用 ── */
+.panel {
+  background: var(--color-bg-container);
+  border-radius: var(--radius-base);
+  box-shadow: var(--shadow-sm);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.panel-title {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+/* ── 待处理事务 ── */
+.panel-tasks {
+  grid-row: 1 / 3;
+}
+
+.task-list {
+  padding: var(--spacing-sm) var(--spacing-lg) var(--spacing-md);
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-base) 0;
+  border-bottom: 1px solid var(--color-border-light);
+  transition: background var(--transition-fast);
+}
+
+.task-item:last-child {
+  border-bottom: none;
+}
+
+.task-item:hover {
+  background: var(--color-bg-hover);
+  margin: 0 calc(-1 * var(--spacing-lg));
+  padding-left: var(--spacing-lg);
+  padding-right: var(--spacing-lg);
+  border-radius: var(--radius-sm);
+}
+
+.task-left {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.task-name {
+  font-size: var(--font-size-base);
+  color: var(--color-text-regular);
+}
+
+.task-count {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  background: var(--color-bg-page);
+  padding: 2px 10px;
+  border-radius: var(--radius-round);
+}
+
+.task-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dot-danger { background: var(--color-danger); }
+.dot-warning { background: var(--color-warning); }
+.dot-success { background: var(--color-success); }
+.dot-info { background: var(--color-info); }
+
+/* ── 概览面板 ── */
+.panel-overview {
+}
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: var(--spacing-lg);
+  gap: var(--spacing-md);
+}
+
+.overview-item {
+  text-align: center;
+}
+
+.overview-number {
+  font-size: var(--font-size-xxl);
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.overview-label {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+/* ── 订单统计面板 ── */
+.panel-chart {
+  margin-bottom: var(--spacing-lg);
+}
+
+.chart-wrapper {
+  display: flex;
+}
+
+.chart-metrics {
+  width: 220px;
+  flex-shrink: 0;
+  padding: var(--spacing-lg);
+  border-right: 1px solid var(--color-border-light);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+.metric-label {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.metric-value {
+  font-size: var(--font-size-xxl);
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin: 4px 0;
+}
+
+.metric-trend {
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+}
+
+.chart-main {
+  flex: 1;
+  padding: var(--spacing-md);
+  min-width: 0;
+}
+
+/* ── 响应式 ── */
+@media (max-width: 1400px) {
+  .stats-row {
+    grid-template-columns: repeat(2, 1fr);
   }
-  .address-content{
-    padding: 20px;
-    font-size: 18px
+  .main-grid {
+    grid-template-columns: 1fr;
   }
+}
+
+@media (max-width: 768px) {
+  .stats-row {
+    grid-template-columns: 1fr;
+  }
+  .chart-wrapper {
+    flex-direction: column;
+  }
+  .chart-metrics {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    border-right: none;
+    border-bottom: 1px solid var(--color-border-light);
+  }
+  .metric-item {
+    flex: 1;
+    min-width: 120px;
+  }
+}
 </style>

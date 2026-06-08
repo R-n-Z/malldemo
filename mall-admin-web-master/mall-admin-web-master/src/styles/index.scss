@@ -1,3 +1,4 @@
+@import './tokens';
 @import './variables.scss';
 @import './mixin.scss';
 @import './transition.scss';
@@ -8,7 +9,9 @@ body {
   -moz-osx-font-smoothing: grayscale;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  font-family: Helvetica Neue, Helvetica, PingFang SC, Hiragino Sans GB, Microsoft YaHei, Arial, sans-serif;
+  font-family: var(--font-family);
+  background: var(--color-bg-page);
+  color: var(--color-text-regular);
 }
 
 html {
@@ -21,7 +24,7 @@ html {
   box-sizing: inherit;
 }
 
-div:focus{
+div:focus {
   outline: none;
 }
 
@@ -49,48 +52,59 @@ a:hover {
   }
 }
 
-//main-container全局样式
-.app-main{
-  min-height: 100%
+/* ── 主内容区域 ── */
+.app-main {
+  min-height: 100%;
 }
 
 .app-container {
-  padding: 20px;
+  padding: var(--spacing-lg);
 }
 
-//搜索栏样式
+/* ── 搜索栏 ── */
 .filter-container {
-
+  padding: var(--spacing-md) var(--spacing-lg);
+  background: var(--color-bg-container);
+  border-radius: var(--radius-base);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: var(--spacing-md);
 }
 
-//操作栏样式
+/* ── 操作栏 ── */
 .operate-container {
-  margin-top: 20px;
+  margin-bottom: var(--spacing-md);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+
+  .btn-add {
+    margin-left: auto;
+  }
 }
 
-.operate-container .btn-add {
-  float: right;
-}
-
-//表格栏样式
+/* ── 表格区域 ── */
 .table-container {
-  margin-top: 20px;
+  background: var(--color-bg-container);
+  border-radius: var(--radius-base);
+  box-shadow: var(--shadow-sm);
+  padding: var(--spacing-md);
 }
 
-//批量操作栏样式
+/* ── 批量操作栏 ── */
 .batch-operate-container {
-  display: inline-block;
-  margin-top: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
 }
 
-//分页栏样式
+/* ── 分页栏 ── */
 .pagination-container {
-  display: inline-block;
-  float: right;
-  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--spacing-md) 0;
 }
 
-//添加、更新表单样式
+/* ── 表单容器 ── */
 .form-container {
   position: absolute;
   left: 0;
@@ -98,61 +112,48 @@ a:hover {
   width: 720px;
   padding: 35px 35px 15px 35px;
   margin: 20px auto;
+  background: var(--color-bg-container);
+  border-radius: var(--radius-base);
+  box-shadow: var(--shadow-base);
 }
 
-//主标题
+/* ── 排版系统 ── */
 .font-extra-large {
-  font-size: 20px;
-  color: #303133;
+  font-size: var(--font-size-xl);
+  color: var(--color-text-primary);
+  font-weight: 600;
 }
 
-//标题
 .font-title-large {
-  font-size: 18px;
-  color: #303133;
+  font-size: var(--font-size-lg);
+  color: var(--color-text-primary);
+  font-weight: 600;
 }
 
-//小标题
 .font-title-medium {
-  font-size: 16px;
-  color: #303133;
+  font-size: var(--font-size-md);
+  color: var(--color-text-primary);
+  font-weight: 600;
 }
 
-//正文
 .font-medium {
-  font-size: 16px;
-  color: #606266;
+  font-size: var(--font-size-md);
+  color: var(--color-text-regular);
 }
 
-//正文
 .font-small {
-  font-size: 14px;
-  color: #606266;
+  font-size: var(--font-size-base);
+  color: var(--color-text-regular);
 }
 
-//正文（小）
 .font-extra-small {
-  font-size: 13px;
-  color: #606266;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
 }
 
-.color-main {
-  color: #409EFF;
-}
-
-.color-success {
-  color: #67C23A;
-}
-
-.color-warning {
-  color: #E6A23C;
-}
-
-.color-danger {
-  color: #F56C6C;
-}
-
-.color-info {
-  color: #909399;
-}
-
+/* ── 语义色系统 ── */
+.color-main { color: var(--color-primary); }
+.color-success { color: var(--color-success); }
+.color-warning { color: var(--color-warning); }
+.color-danger { color: var(--color-danger); }
+.color-info { color: var(--color-info); }

@@ -235,8 +235,12 @@
             value: 3
           },
           {
-            label: '已关闭',
+            label: '退货中',
             value: 4
+          },
+          {
+            label: '已关闭',
+            value: 5
           }
         ],
         orderTypeOptions: [

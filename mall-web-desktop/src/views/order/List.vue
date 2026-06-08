@@ -65,8 +65,8 @@
 <script>
 import { getOrderList } from '@/api/order'
 
-var STATUS_MAP = { 0: '待付款', 1: '待发货', 2: '已发货', 3: '已完成', 4: '已关闭', 5: '无效' }
-var TYPE_MAP = { 0: 'warning', 1: '', 2: 'success', 3: 'info', 4: 'info', 5: 'danger' }
+var STATUS_MAP = { 0: '待付款', 1: '待发货', 2: '已发货', 3: '已完成', 4: '退货中', 5: '已关闭' }
+var TYPE_MAP = { 0: 'warning', 1: '', 2: 'success', 3: 'info', 4: 'warning', 5: 'info' }
 
 export default {
   name: 'OrderList',
