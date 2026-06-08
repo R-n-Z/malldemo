@@ -2,21 +2,23 @@ import axios from 'axios'
 import { getToken, removeToken } from '@/utils/auth'
 import { Message } from 'element-ui'
 
-const request = axios.create({
+var request = axios.create({
   baseURL: 'http://localhost:8085',
   timeout: 15000
 })
 
-request.interceptors.request.use(config => {
-  const token = getToken()
+request.interceptors.request.use(function(config) {
+  var token = getToken()
   if (token) {
-    config.headers['Authorization'] = `Bearer ${token}`
+    config.headers['Authorization'] = 'Bearer ' + token
   }
   return config
-}, error => Promise.reject(error))
+}, function(error) {
+  return Promise.reject(error)
+})
 
-request.interceptors.response.use(response => {
-  const res = response.data
+request.interceptors.response.use(function(response) {
+  var res = response.data
   if (res.code === 401) {
     removeToken()
     window.location.href = '/login'
@@ -27,8 +29,12 @@ request.interceptors.response.use(response => {
     return Promise.reject(new Error(res.message || 'Error'))
   }
   return res
-}, error => {
-  Message.error('网络错误，请稍后重试')
+}, function(error) {
+  // HTTP 401/403 未登录时不弹错误提示，静默处理
+  if (error.response && (error.response.status === 401 || error.response.status === 403)) {
+    return Promise.reject(error)
+  }
+  // 网络错误时静默处理，不弹 toast（避免页面刷新时大量弹窗）
   return Promise.reject(error)
 })
 

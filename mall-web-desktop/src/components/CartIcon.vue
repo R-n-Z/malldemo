@@ -10,7 +10,11 @@ import { mapState } from 'vuex'
 export default {
   name: 'CartIcon',
   computed: { ...mapState('cart', ['totalCount']) },
-  mounted() { this.$store.dispatch('cart/fetchCart') }
+  mounted() {
+    if (this.$store.state.user.token) {
+      this.$store.dispatch('cart/fetchCart')
+    }
+  }
 }
 </script>
 
