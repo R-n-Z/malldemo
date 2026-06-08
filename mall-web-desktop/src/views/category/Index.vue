@@ -2,7 +2,7 @@
   <div class="category-page">
     <el-breadcrumb separator="/">
       <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item v-if="categoryName">{{ categoryName }}</el-breadcrumb-item>
+      <el-breadcrumb-item>全部分类</el-breadcrumb-item>
     </el-breadcrumb>
 
     <div class="sort-bar">
@@ -14,59 +14,84 @@
       </el-radio-group>
     </div>
 
-    <el-row :gutter="16">
-      <el-col :span="6" v-for="p in productList" :key="p.id" style="margin-bottom:16px">
-        <ProductCard :product="p" />
-      </el-col>
-    </el-row>
-
-    <el-empty v-if="!loading && productList.length === 0" description="暂无商品" />
-
-    <div class="pagination-wrap" v-if="total > pageSize">
-      <el-pagination
-        background layout="prev, pager, next" :total="total"
-        :page-size="pageSize" :current-page.sync="pageNum"
-        @current-change="fetchList"
-      />
+    <div v-loading="loading">
+      <!-- 按一级分类分组 -->
+      <section v-for="group in categoryGroups" :key="group.id" class="category-group">
+        <h2 class="group-title">{{ group.name }}</h2>
+        <el-row :gutter="16">
+          <el-col :span="6" v-for="p in group.products" :key="p.id" style="margin-bottom:16px">
+            <ProductCard :product="p" />
+          </el-col>
+        </el-row>
+        <div v-if="group.products.length === 0" style="color:#909399;padding:20px 0">暂无商品</div>
+      </section>
     </div>
+
+    <el-empty v-if="!loading && allEmpty" description="暂无商品" />
   </div>
 </template>
 
 <script>
 import ProductCard from '@/components/ProductCard.vue'
-import { getProductList } from '@/api/product'
+import { getProductList, getCategoryList } from '@/api/product'
 
 export default {
   name: 'CategoryPage',
   components: { ProductCard },
   data() {
     return {
-      productList: [], total: 0, pageNum: 1, pageSize: 20,
-      sortType: '0', categoryName: '', loading: false
+      categoryGroups: [],
+      sortType: '0',
+      loading: false
     }
   },
-  watch: { '$route': 'resetAndFetch' },
-  mounted() { this.fetchList() },
+  computed: {
+    allEmpty() {
+      return this.categoryGroups.every(function(g) { return g.products.length === 0 })
+    }
+  },
+  mounted() { this.fetchAll() },
   methods: {
-    resetAndFetch() {
-      this.pageNum = 1
-      this.fetchList()
-    },
-    async fetchList() {
+    async fetchAll() {
       this.loading = true
       try {
-        const params = { pageNum: this.pageNum, pageSize: this.pageSize, sort: this.sortType }
-        if (this.$route.params.id) params.categoryId = this.$route.params.id
-        if (this.$route.query.keyword) params.keyword = this.$route.query.keyword
-        if (this.$route.query.brandId) params.brandId = this.$route.query.brandId
-        const res = await getProductList(params)
-        const d = res.data || {}
-        this.productList = d.list || []
-        this.total = d.total || 0
-      } catch (e) { console.warn('加载商品列表失败', e) }
+        // 并行获取分类树和所有商品
+        var catRes = await getCategoryList()
+        var prodRes = await getProductList({ pageNum: 1, pageSize: 100, sort: this.sortType })
+
+        var categories = catRes.data || []
+        var products = (prodRes.data && prodRes.data.list) || []
+
+        // 构建分类树：childId → rootCategory
+        var childToRoot = {}
+        categories.forEach(function(root) {
+          (root.children || []).forEach(function(child) {
+            childToRoot[child.id] = { id: root.id, name: root.name }
+          })
+          // 一级分类自身也算
+          childToRoot[root.id] = { id: root.id, name: root.name }
+        })
+
+        // 按一级分类分组商品
+        var groups = {}
+        categories.filter(function(c) { return c.navStatus === 1 }).forEach(function(c) {
+          groups[c.id] = { id: c.id, name: c.name, products: [] }
+        })
+
+        products.forEach(function(p) {
+          var root = childToRoot[p.productCategoryId]
+          if (root && groups[root.id]) {
+            groups[root.id].products.push(p)
+          }
+        })
+
+        this.categoryGroups = Object.values(groups)
+      } catch (e) {
+        console.warn('加载分类数据失败', e)
+      }
       this.loading = false
     },
-    handleSort() { this.pageNum = 1; this.fetchList() }
+    handleSort() { this.fetchAll() }
   }
 }
 </script>
@@ -74,5 +99,9 @@ export default {
 <style scoped>
 .category-page { max-width: 1200px; margin: 0 auto; padding: 20px; }
 .sort-bar { margin: 16px 0 20px; }
-.pagination-wrap { text-align: center; margin-top: 30px; }
+.category-group { margin-bottom: 40px; }
+.group-title {
+  font-size: 20px; font-weight: 600; margin-bottom: 16px;
+  padding-left: 12px; border-left: 4px solid #409EFF;
+}
 </style>

@@ -10,7 +10,7 @@ export function createSession(data) {
     Id: `desktop_${Date.now()}`,
     Question: '你好',
     productName: 'MALL商城'
-  }).then(res => ({ data: { id: res.data?.sessionId || `desktop_${Date.now()}` } }))
+  }).then(res => ({ data: { id: (res.data && res.data.sessionId) || 'desktop_' + Date.now() } }))
 }
 
 export function sendMessage(sessionId, content) {

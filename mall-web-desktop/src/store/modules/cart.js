@@ -1,4 +1,5 @@
 import request from '@/api/request'
+import { getProductDetail } from '@/api/product'
 
 export default {
   namespaced: true,
@@ -10,29 +11,59 @@ export default {
   mutations: {
     SET_ITEMS(state, items) {
       state.items = items
-      state.totalCount = items.reduce((s, i) => s + (i.quantity || 1), 0)
-      state.totalPrice = items.reduce((s, i) => s + (i.price || 0) * (i.quantity || 1), 0)
+      state.totalCount = items.reduce(function(s, i) { return s + (i.quantity || 1) }, 0)
+      state.totalPrice = items.reduce(function(s, i) { return s + (i.price || 0) * (i.quantity || 1) }, 0)
     }
   },
   actions: {
     async fetchCart({ commit }) {
       try {
-        const res = await request.get('/cart/list')
-        commit('SET_ITEMS', res.data || [])
+        var cartRes = await request.get('/cart/list')
+        var cartItems = cartRes.data || []
+        if (cartItems.length === 0) {
+          commit('SET_ITEMS', [])
+          return
+        }
+        // 并行获取每个商品的详情
+        var detailPromises = cartItems.map(function(item) {
+          return getProductDetail(item.productId).then(function(res) {
+            var product = (res.data && res.data.product) || {}
+            return {
+              id: item.id,
+              productId: item.productId,
+              quantity: item.quantity,
+              name: product.name || '',
+              price: product.price || 0,
+              pic: product.pic || '',
+              subTitle: product.subTitle || ''
+            }
+          }).catch(function() {
+            return {
+              id: item.id,
+              productId: item.productId,
+              quantity: item.quantity,
+              name: '商品#' + item.productId,
+              price: 0,
+              pic: ''
+            }
+          })
+        })
+        var enriched = await Promise.all(detailPromises)
+        commit('SET_ITEMS', enriched)
       } catch (e) {
         commit('SET_ITEMS', [])
       }
     },
-    async addItem({ dispatch }, { productId, skuId, quantity }) {
-      await request.post('/cart/add', { productId, skuId, quantity })
+    async addItem({ dispatch }, data) {
+      await request.post('/cart/add', { productId: data.productId, skuId: data.skuId || 0, quantity: data.quantity || 1 })
       await dispatch('fetchCart')
     },
     async removeItem({ dispatch }, cartItemId) {
-      await request.post('/cart/delete', { cartItemId })
+      await request.post('/cart/delete', { cartItemId: cartItemId })
       await dispatch('fetchCart')
     },
-    async updateQuantity({ dispatch }, { cartItemId, quantity }) {
-      await request.get('/cart/update/quantity', { params: { id: cartItemId, quantity } })
+    async updateQuantity({ dispatch }, data) {
+      await request.get('/cart/update/quantity', { params: { id: data.cartItemId, quantity: data.quantity } })
       await dispatch('fetchCart')
     }
   }

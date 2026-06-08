@@ -58,7 +58,7 @@ export default {
       try {
         const id = this.$route.params.id
         const res = await getProductDetail(id)
-        this.product = res.data || {}
+        this.product = (res.data && res.data.product) || {}
         this.pics = this.product.albumPics ? this.product.albumPics.split(',') : []
         this.currentPic = this.pics[0] || this.product.pic || ''
       } catch (e) { console.warn('加载商品详情失败', e) }
