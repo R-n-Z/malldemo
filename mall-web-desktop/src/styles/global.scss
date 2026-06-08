@@ -1,0 +1,24 @@
+@import './variables.scss';
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  color: $text-color;
+  background: $bg-color;
+}
+
+a {
+  text-decoration: none;
+  color: $text-color;
+}
+
+.container {
+  max-width: $max-width;
+  margin: 0 auto;
+  padding: 20px;
+}

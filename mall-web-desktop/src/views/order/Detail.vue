@@ -1,0 +1,75 @@
+<template>
+  <div class="order-detail" v-loading="loading">
+    <h2>订单详情</h2>
+    <el-card v-if="order.id">
+      <el-descriptions :column="2" border>
+        <el-descriptions-item label="订单号">{{ order.orderSn || order.id }}</el-descriptions-item>
+        <el-descriptions-item label="状态">
+          <el-tag :type="statusType(order.status)">{{ statusText(order.status) }}</el-tag>
+        </el-descriptions-item>
+        <el-descriptions-item label="收货人">{{ order.receiverName }}</el-descriptions-item>
+        <el-descriptions-item label="手机号">{{ order.receiverPhone }}</el-descriptions-item>
+        <el-descriptions-item label="收货地址" :span="2">
+          {{ order.receiverProvince }}{{ order.receiverCity }}{{ order.receiverRegion }} {{ order.receiverDetailAddress }}
+        </el-descriptions-item>
+        <el-descriptions-item label="支付金额">¥{{ order.payAmount || order.totalAmount }}</el-descriptions-item>
+        <el-descriptions-item label="创建时间">{{ order.createTime }}</el-descriptions-item>
+      </el-descriptions>
+
+      <h3 style="margin-top:24px;margin-bottom:12px">商品清单</h3>
+      <el-table :data="order.orderItemList || []" style="width:100%">
+        <el-table-column label="商品" min-width="400">
+          <template slot-scope="{row}">
+            <div style="display:flex;align-items:center;gap:12px">
+              <el-image :src="row.productPic" fit="cover" style="width:60px;height:60px">
+                <div slot="error" class="img-placeholder"><i class="el-icon-picture"></i></div>
+              </el-image>
+              <span>{{ row.productName }}</span>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column label="单价" prop="productPrice" width="120" />
+        <el-table-column label="数量" prop="productQuantity" width="100" />
+        <el-table-column label="小计" width="120">
+          <template slot-scope="{row}">¥{{ (row.productPrice * row.productQuantity).toFixed(2) }}</template>
+        </el-table-column>
+      </el-table>
+    </el-card>
+    <el-empty v-else description="订单不存在" />
+  </div>
+</template>
+
+<script>
+import { getOrderDetail } from '@/api/order'
+
+export default {
+  name: 'OrderDetail',
+  data() {
+    return { order: {}, loading: false }
+  },
+  mounted() { this.fetchDetail() },
+  methods: {
+    async fetchDetail() {
+      this.loading = true
+      try {
+        const id = this.$route.params.id
+        const res = await getOrderDetail(id)
+        this.order = res.data || {}
+      } catch (e) { console.warn('加载订单详情失败', e) }
+      this.loading = false
+    },
+    statusText(s) {
+      return { 0: '待付款', 1: '待发货', 2: '已发货', 3: '已完成', 4: '已关闭' }[s] || '未知'
+    },
+    statusType(s) {
+      return { 0: 'warning', 1: '', 2: 'success', 3: 'info', 4: 'info' }[s] || 'info'
+    }
+  }
+}
+</script>
+
+<style scoped>
+.order-detail { max-width: 1200px; margin: 0 auto; padding: 20px; }
+h2, h3 { margin-bottom: 16px; }
+.img-placeholder { display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; background: #F5F7FA; color: #C0C4CC; }
+</style>

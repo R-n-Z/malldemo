@@ -1,0 +1,97 @@
+<template>
+  <div class="product-detail" v-loading="loading">
+    <el-breadcrumb separator="/" style="margin-bottom:20px">
+      <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
+      <el-breadcrumb-item :to="{ path: '/category' }">{{ product.categoryName || '商品' }}</el-breadcrumb-item>
+      <el-breadcrumb-item>{{ product.name }}</el-breadcrumb-item>
+    </el-breadcrumb>
+
+    <div class="detail-top" v-if="product.id">
+      <div class="detail-gallery">
+        <el-image :src="currentPic || product.pic" fit="cover" style="width:100%;height:400px">
+          <div slot="error" class="image-placeholder">
+            <i class="el-icon-picture-outline" style="font-size:48px;color:#C0C4CC"></i>
+          </div>
+        </el-image>
+        <div class="thumb-list" v-if="pics.length > 1">
+          <img v-for="(pic, idx) in pics" :key="idx" :src="pic"
+            :class="{ active: pic === currentPic }" @click="currentPic = pic" />
+        </div>
+      </div>
+
+      <div class="detail-info">
+        <h1 class="product-title">{{ product.name }}</h1>
+        <p class="product-subtitle">{{ product.subTitle }}</p>
+        <div class="product-price-box">
+          <span class="price-label">价格</span>
+          <span class="price-value">¥{{ product.price }}</span>
+        </div>
+        <div class="product-meta">
+          <span>库存：{{ product.stock || '--' }}件</span>
+          <span>销量：{{ product.sale || 0 }}</span>
+        </div>
+        <div class="product-actions">
+          <el-input-number v-model="quantity" :min="1" :max="99" size="small" style="width:120px" />
+          <el-button type="danger" plain @click="addToCart">加入购物车</el-button>
+          <el-button type="danger" @click="buyNow">立即购买</el-button>
+        </div>
+      </div>
+    </div>
+    <el-empty v-else description="商品不存在" />
+  </div>
+</template>
+
+<script>
+import { getProductDetail } from '@/api/product'
+import { mapActions } from 'vuex'
+
+export default {
+  name: 'ProductDetail',
+  data() {
+    return { product: {}, pics: [], currentPic: '', quantity: 1, loading: false }
+  },
+  mounted() { this.fetchDetail() },
+  methods: {
+    ...mapActions('cart', ['addItem']),
+    async fetchDetail() {
+      this.loading = true
+      try {
+        const id = this.$route.params.id
+        const res = await getProductDetail(id)
+        this.product = res.data || {}
+        this.pics = this.product.albumPics ? this.product.albumPics.split(',') : []
+        this.currentPic = this.pics[0] || this.product.pic || ''
+      } catch (e) { console.warn('加载商品详情失败', e) }
+      this.loading = false
+    },
+    addToCart() {
+      if (!this.product.id) return
+      this.addItem({ productId: this.product.id, skuId: null, quantity: this.quantity })
+      this.$message.success('已加入购物车')
+    },
+    buyNow() {
+      if (!this.product.id) return
+      this.addItem({ productId: this.product.id, skuId: null, quantity: this.quantity })
+      this.$router.push('/cart')
+    }
+  }
+}
+</script>
+
+<style scoped>
+.product-detail { max-width: 1200px; margin: 0 auto; padding: 20px; }
+.detail-top { display: flex; gap: 40px; margin-bottom: 40px; background: #fff; padding: 24px; border-radius: 4px; }
+.detail-gallery { width: 50%; }
+.thumb-list { display: flex; gap: 8px; margin-top: 12px; }
+.thumb-list img { width: 60px; height: 60px; object-fit: cover; cursor: pointer; border: 2px solid transparent; border-radius: 4px; }
+.thumb-list img.active { border-color: #409EFF; }
+.image-placeholder { display: flex; align-items: center; justify-content: center; height: 100%; background: #F5F7FA; }
+.detail-info { flex: 1; }
+.product-title { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+.product-subtitle { color: #909399; font-size: 14px; margin-bottom: 16px; }
+.product-price-box { background: #FEF0F0; padding: 16px; margin-bottom: 16px; border-radius: 4px; }
+.price-label { font-size: 14px; color: #909399; margin-right: 12px; }
+.price-value { font-size: 28px; color: #F56C6C; font-weight: 700; }
+.product-meta { display: flex; gap: 20px; margin-bottom: 20px; color: #606266; font-size: 13px; }
+.product-actions { display: flex; gap: 12px; align-items: center; }
+</style>
