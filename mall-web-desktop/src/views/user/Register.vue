@@ -6,8 +6,11 @@
         <el-form-item label="用户名" prop="username">
           <el-input v-model="form.username" placeholder="请输入用户名" />
         </el-form-item>
+        <el-form-item label="手机号" prop="telephone">
+          <el-input v-model="form.telephone" placeholder="请输入手机号" />
+        </el-form-item>
         <el-form-item label="密码" prop="password">
-          <el-input v-model="form.password" type="password" placeholder="请输入密码" />
+          <el-input v-model="form.password" type="password" placeholder="请输入密码（至少6位）" />
         </el-form-item>
         <el-form-item label="确认密码" prop="confirmPassword">
           <el-input v-model="form.confirmPassword" type="password" placeholder="请再次输入密码" />
@@ -22,17 +25,20 @@
 </template>
 
 <script>
+import axios from 'axios'
+
 export default {
   name: 'Register',
   data() {
-    const validateConfirm = (rule, value, callback) => {
+    var validateConfirm = function(rule, value, callback) {
       if (value !== this.form.password) callback(new Error('两次输入的密码不一致'))
       else callback()
-    }
+    }.bind(this)
     return {
-      form: { username: '', password: '', confirmPassword: '' },
+      form: { username: '', password: '', confirmPassword: '', telephone: '' },
       rules: {
         username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
+        telephone: [{ required: true, message: '请输入手机号', trigger: 'blur' }],
         password: [{ required: true, min: 6, message: '密码至少6位', trigger: 'blur' }],
         confirmPassword: [{ required: true, validator: validateConfirm, trigger: 'blur' }]
       },
@@ -44,11 +50,21 @@ export default {
       try {
         await this.$refs.regForm.validate()
         this.loading = true
-        await this.$store.dispatch('user/register', this.form)
+        // 后端使用 @RequestParam, 需用 query 参数
+        await axios.post('http://localhost:8085/sso/register', null, {
+          params: {
+            username: this.form.username,
+            password: this.form.password,
+            telephone: this.form.telephone
+          }
+        })
         this.$message.success('注册成功，请登录')
         this.$router.push('/login')
       } catch (e) {
-        if (e.message) this.$message.error(e.message)
+        var msg = e.response && e.response.data && e.response.data.message
+          ? e.response.data.message
+          : (e.message || '注册失败')
+        this.$message.error(msg)
       }
       this.loading = false
     }
