@@ -21,7 +21,10 @@ request.interceptors.response.use(function(response) {
   var res = response.data
   if (res.code === 401) {
     removeToken()
-    window.location.href = '/login'
+    Message.warning('登录已过期，请重新登录')
+    setTimeout(function() {
+      window.location.href = '/login'
+    }, 800)
     return Promise.reject(new Error('登录已过期'))
   }
   if (res.code !== 200 && res.code !== undefined) {

@@ -94,7 +94,11 @@ export default {
           this.$message.error('下单失败，请重试')
         }
       } catch (e) {
-        this.$message.error('下单失败，请先登录')
+        console.error('下单失败:', e)
+        var msg = '下单失败'
+        if (e.response && e.response.status === 401) msg = '请先登录'
+        else if (e.message) msg = e.message
+        this.$message.error(msg)
       }
     }
   }
