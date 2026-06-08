@@ -72,6 +72,7 @@ public class OmsPromotionServiceImpl implements OmsPromotionService {
                         //商品原价-折扣*商品原价
                         PmsSkuStock skuStock = getOriginalPrice(promotionProduct,item.getProductSkuId());
                         BigDecimal originalPrice = skuStock.getPrice();
+                        cartPromotionItem.setPrice(originalPrice);
                         BigDecimal reduceAmount = originalPrice.subtract(ladder.getDiscount().multiply(originalPrice));
                         cartPromotionItem.setReduceAmount(reduceAmount);
                         cartPromotionItem.setRealStock(skuStock.getStock()-skuStock.getLockStock());
@@ -95,6 +96,7 @@ public class OmsPromotionServiceImpl implements OmsPromotionService {
                         //(商品原价/总价)*满减金额
                         PmsSkuStock skuStock= getOriginalPrice(promotionProduct, item.getProductSkuId());
                         BigDecimal originalPrice = skuStock.getPrice();
+                        cartPromotionItem.setPrice(originalPrice);
                         BigDecimal reduceAmount = originalPrice.divide(totalAmount,RoundingMode.HALF_EVEN).multiply(fullReduction.getReducePrice());
                         cartPromotionItem.setReduceAmount(reduceAmount);
                         cartPromotionItem.setRealStock(skuStock.getStock()-skuStock.getLockStock());
@@ -174,6 +176,10 @@ public class OmsPromotionServiceImpl implements OmsPromotionService {
                 }
                 cartPromotionItem.setIntegration(promotionProduct.getGiftPoint());
                 cartPromotionItem.setGrowth(promotionProduct.getGiftGrowth());
+            }
+            // 兜底：如果 price 仍为 null，设为 0
+            if (cartPromotionItem.getPrice() == null) {
+                cartPromotionItem.setPrice(BigDecimal.ZERO);
             }
             cartPromotionItemList.add(cartPromotionItem);
         }

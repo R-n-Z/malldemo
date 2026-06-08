@@ -56,6 +56,7 @@ public class OmsCartItemServiceImpl implements OmsCartItemService {
                 cartItem.setProductBrand(cartProduct.getBrandName());
                 cartItem.setProductSn(cartProduct.getProductSn());
                 cartItem.setProductCategoryId(cartProduct.getProductCategoryId());
+                cartItem.setPrice(cartProduct.getPrice());
                 // 如果没指定 SKU，选第一个
                 if (cartItem.getProductSkuId() == null && cartProduct.getSkuStockList() != null
                         && !cartProduct.getSkuStockList().isEmpty()) {

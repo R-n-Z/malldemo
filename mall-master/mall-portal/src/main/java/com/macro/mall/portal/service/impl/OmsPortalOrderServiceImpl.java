@@ -585,10 +585,18 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
     private void handleRealAmount(List<OmsOrderItem> orderItemList) {
         for (OmsOrderItem orderItem : orderItemList) {
             //原价-促销优惠-优惠券抵扣-积分抵扣
-            BigDecimal realAmount = orderItem.getProductPrice()
-                    .subtract(orderItem.getPromotionAmount())
-                    .subtract(orderItem.getCouponAmount())
-                    .subtract(orderItem.getIntegrationAmount());
+            BigDecimal productPrice = orderItem.getProductPrice() != null
+                    ? orderItem.getProductPrice() : BigDecimal.ZERO;
+            BigDecimal promotionAmount = orderItem.getPromotionAmount() != null
+                    ? orderItem.getPromotionAmount() : BigDecimal.ZERO;
+            BigDecimal couponAmount = orderItem.getCouponAmount() != null
+                    ? orderItem.getCouponAmount() : BigDecimal.ZERO;
+            BigDecimal integrationAmount = orderItem.getIntegrationAmount() != null
+                    ? orderItem.getIntegrationAmount() : BigDecimal.ZERO;
+            BigDecimal realAmount = productPrice
+                    .subtract(promotionAmount)
+                    .subtract(couponAmount)
+                    .subtract(integrationAmount);
             orderItem.setRealAmount(realAmount);
         }
     }
