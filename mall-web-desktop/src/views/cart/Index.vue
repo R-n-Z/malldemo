@@ -44,6 +44,7 @@
 
 <script>
 import { mapState, mapActions } from 'vuex'
+import axios from 'axios'
 
 export default {
   name: 'CartPage',
@@ -73,8 +74,30 @@ export default {
         this.$message.success('已删除')
       } catch (e) {}
     },
-    checkout() {
-      this.$router.push('/order')
+    async checkout() {
+      if (this.selectedItems.length === 0) {
+        this.$message.warning('请选择要结算的商品')
+        return
+      }
+      try {
+        var cartIds = this.selectedItems.map(function(i) { return i.id })
+        var res = await axios.post('http://localhost:8085/order/generateOrder', {
+          memberReceiveAddressId: 1,
+          payType: 1,
+          cartIds: cartIds,
+          useIntegration: 0
+        }, {
+          headers: { Authorization: 'Bearer ' + this.$store.state.user.token }
+        })
+        var data = res.data
+        if (data && data.data && data.data.order && data.data.order.id) {
+          this.$router.push('/pay/' + data.data.order.id)
+        } else {
+          this.$message.error('下单失败，请重试')
+        }
+      } catch (e) {
+        this.$message.error('下单失败：' + (e.message || '网络错误'))
+      }
     }
   }
 }

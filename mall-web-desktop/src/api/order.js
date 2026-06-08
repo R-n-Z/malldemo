@@ -9,5 +9,5 @@ export function getOrderDetail(id) {
 }
 
 export function submitReturn(data) {
-  return request.post('/return/apply', data)
+  return request.post('/returnApply/create', data)
 }
