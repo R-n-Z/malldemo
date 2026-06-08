@@ -52,7 +52,7 @@ export default {
       this.paying = true
       try {
         const res = await request.post('/alipay/pay', { orderId: this.order.id })
-        if (res.data?.form) {
+        if (res.data && res.data.form) {
           document.write(res.data.form)
         } else {
           this.$message.success('支付成功！')

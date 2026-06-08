@@ -51,7 +51,7 @@ export default {
     async initSession() {
       try {
         const res = await createSession({ productId: 0 })
-        this.sessionId = String(res.data?.id || '')
+        this.sessionId = String((res.data && res.data.id) || '')
         if (this.sessionId) {
           const msgRes = await getMessages(this.sessionId)
           this.messages = msgRes.data || []

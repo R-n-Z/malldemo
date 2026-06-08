@@ -3,7 +3,7 @@ import { getToken, removeToken } from '@/utils/auth'
 import { Message } from 'element-ui'
 
 const request = axios.create({
-  baseURL: '/',
+  baseURL: 'http://localhost:8085',
   timeout: 15000
 })
 

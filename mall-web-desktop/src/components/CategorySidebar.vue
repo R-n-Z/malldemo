@@ -29,7 +29,7 @@ export default {
   methods: {
     async fetchCategories() {
       try {
-        const res = await request.get('/product/category/list')
+        const res = await request.get('/product/categoryTreeList')
         this.categories = (res.data || []).filter(c => c.navStatus === 1)
       } catch (e) { console.warn('加载分类失败', e) }
     },

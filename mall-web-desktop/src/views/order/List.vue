@@ -58,8 +58,9 @@ export default {
         const params = { pageNum: this.pageNum, pageSize: 10 }
         if (this.activeStatus !== '') params.status = this.activeStatus
         const res = await getOrderList(params)
-        this.orders = res.data?.list || []
-        this.total = res.data?.total || 0
+        const d = res.data || {}
+        this.orders = d.list || []
+        this.total = d.total || 0
       } catch (e) { console.warn('加载订单失败', e) }
       this.loading = false
     },

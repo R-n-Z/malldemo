@@ -32,7 +32,7 @@ export default {
       await dispatch('fetchCart')
     },
     async updateQuantity({ dispatch }, { cartItemId, quantity }) {
-      await request.post('/cart/update/quantity', { cartItemId, quantity })
+      await request.get('/cart/update/quantity', { params: { id: cartItemId, quantity } })
       await dispatch('fetchCart')
     }
   }

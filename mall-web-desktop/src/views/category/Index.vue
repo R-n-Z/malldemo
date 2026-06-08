@@ -60,8 +60,9 @@ export default {
         if (this.$route.query.keyword) params.keyword = this.$route.query.keyword
         if (this.$route.query.brandId) params.brandId = this.$route.query.brandId
         const res = await getProductList(params)
-        this.productList = res.data?.list || []
-        this.total = res.data?.total || 0
+        const d = res.data || {}
+        this.productList = d.list || []
+        this.total = d.total || 0
       } catch (e) { console.warn('加载商品列表失败', e) }
       this.loading = false
     },
