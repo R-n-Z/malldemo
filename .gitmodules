@@ -1,0 +1,3 @@
+[submodule "super_biz_agent_py"]
+	path = super_biz_agent_py
+	url = https://github.com/R-n-Z/mallagent-python.git
