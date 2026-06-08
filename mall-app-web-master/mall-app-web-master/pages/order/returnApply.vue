@@ -375,7 +375,7 @@
 		display: flex;
 		align-items: center;
 		padding: 16upx 0;
-		border-bottom: 1px solid #f5f5f5;
+		border-bottom: 1px solid $page-color-base;
 
 		&.selected { background: #fff9f9; }
 
@@ -423,7 +423,7 @@
 			justify-content: space-between;
 			align-items: center;
 			padding: 24upx 0;
-			border-bottom: 1px solid #f5f5f5;
+			border-bottom: 1px solid $page-color-base;
 			font-size: 28upx;
 			color: #333;
 
@@ -518,7 +518,7 @@
 		.confirm-row {
 			display: flex;
 			padding: 16upx 0;
-			border-bottom: 1px solid #f5f5f5;
+			border-bottom: 1px solid $page-color-base;
 			font-size: 26upx;
 
 			.label {

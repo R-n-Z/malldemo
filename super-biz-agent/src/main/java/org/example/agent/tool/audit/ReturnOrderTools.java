@@ -29,7 +29,7 @@ public class ReturnOrderTools {
         logger.info("查询退货申请详情: applyId={}", applyId);
         try {
             String result = restTemplate.getForObject(
-                    mallAdminBaseUrl + "/returnApply/{id}", String.class, applyId);
+                    mallAdminBaseUrl + "/returnApply/audit/detail/{id}", String.class, applyId);
             logger.info("退货申请详情查询成功: applyId={}", applyId);
             return result;
         } catch (Exception e) {

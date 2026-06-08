@@ -152,13 +152,13 @@
 		align-items: center;
 		width:230upx;
 		height: 70upx;
-		background:#f5f5f5;
+		background:$page-color-base;
 	}
 
 	.uni-numbox-minus,
 	.uni-numbox-plus {
 		margin: 0;
-		background-color: #f5f5f5;
+		background-color: $page-color-base;
 		width: 70upx;
 		height: 100%;
 		line-height: 70upx;
@@ -185,7 +185,7 @@
 
 	.uni-numbox-value {
 		position: relative;
-		background-color: #f5f5f5;
+		background-color: $page-color-base;
 		width: 90upx;
 		height: 50upx;
 		text-align: center;

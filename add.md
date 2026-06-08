@@ -50,6 +50,31 @@
 | 精确索引 | 内存 HashMap（启动时从 `rules.json` 构建三层漏斗） |
 | 检索方式 | 混合检索（向量路 + 精确路双路并行 → 加权合并去重） |
 
+**精确匹配三层漏斗**（`ExactMatchTools`）：
+
+```
+输入文本 (lowercased)
+  │
+  ├── L1: 精确匹配 (exact)
+  │     HashMap.containsKey() O(1) 查找
+  │     命中 → score=1.0, source=exact
+  │
+  ├── L2: 同义词扩展 (synonym)
+  │     扫描 synonymMap (启动时从 rules.json 的 synonyms 字段构建)
+  │     "收传票"→"起诉", "起红点"→"过敏", "发微博"→"曝光", "期诈"→"欺诈"
+  │     命中 → score=0.9, source=synonym（避免与精确匹配重复）
+  │
+  └── L3: 编辑距离模糊匹配 (fuzzy)
+        仅 ≥4 字长词（≤3 字走 L2，降低短词互扰）
+        相对编辑距离 ≤ 35%（levenshtein/max(len1,len2)）
+        "质良问题"→"质量问题", "不想要子"→"不想要了"
+        命中 → score=0.7, source=fuzzy
+```
+
+**三层漏斗效果**（112 用例）：L1 精确 33 条(76% 精度) + L2 同义词 30 条(91% 精度) + L3 模糊 4 条(40% 精度) → 总覆盖 67/112 (60%)
+
+**热重载**：`ExactMatchTools.reload()` 支持运行时重载 `rules.json`，原子替换索引，不阻塞查询。
+
 ---
 
 ## 三、客服 Agent 详解
@@ -66,10 +91,22 @@ SupervisorAgent "agent_router"
 
 ### 3.2 路由策略
 
-- 商品/价格/对比/推荐 → `pre_sales_agent`
-- 退货/退款/物流/保修 → `post_sales_agent`
-- 投诉/律师/法律/不确定 → `escalation_agent`
-- 问候/感谢/无关话题 → `chitchat_agent`
+Supervisor Prompt（`supervisor.md`）定义的调度规则：
+
+1. 先判断用户意图，再调用对应的子 Agent
+2. 如果用户问题同时涉及售前和售后，优先调用最相关的那个
+3. 如果用户的指代不明确（如只说「这个」「它」且无上下文），先追问澄清而非直接路由
+4. 不确定时优先调用 `escalation_agent` 升级处理
+5. 调用子 Agent 后，将子 Agent 的回复直接返回给用户，不要修改内容
+6. `recursionLimit=3`：正常情况下 1 次路由就完成任务，3 次递归上限防止死循环
+
+**路由映射**：
+- 商品/价格/优惠/库存/型号对比/品牌推荐/适用人群/规格选配 → `pre_sales_agent`
+- 退货/退款/物流/支付/发票/保修/订单修改 → `post_sales_agent`
+- 投诉/复杂纠纷/用户要求人工/法律合规/Agent 无法回答 → `escalation_agent`
+- 问候/感谢/告别/与电商无关的话题 → `chitchat_agent`
+
+**上下文注入**：Supervisor 和所有 4 个子 Agent 统一注入 `contextSummary`（userId/productId/conversationId），确保路由到任何子 Agent 都不会丢失上下文。
 
 ### 3.3 多轮对话
 
@@ -77,6 +114,25 @@ SupervisorAgent "agent_router"
 - 分层记忆：近期 3 轮原文（~200 tokens）+ 老轮次压缩摘要（~50 tokens）
 - 指代消解：用户说"这个"，从 `entities` 推断指代对象
 - 澄清能力：意图模糊或指代不明时，Agent 追问而非直接转人工
+
+**ConversationState 实现细节**：
+
+```
+ConversationState
+├── lastIntent      — 上一轮意图 (PRE_SALES/POST_SALES/CHITCHAT/AMBIGUOUS)
+├── entities[]      — 会话中已提到的关键实体（最多 5 个）
+├── pendingQuestion — Agent 上一轮的待澄清问题（非空时 supervisor 会提示追问优先）
+├── turnCount       — 当前轮次计数
+├── recentHistory[] — 最近 6 条消息（3 轮 × 2 条），超出自动压缩到 summary
+└── summary         — 超过 3 轮的旧对话摘要（用户问'xxx'→'yyy'; ...）
+```
+
+**记忆机制**：
+- `recordTurn()`: 每轮结束后追加 user + assistant 消息到 `recentHistory`
+- 滚动窗口：超过 MAX_RECENT(6) 时，最老的一对用户/助手消息被压缩到 `summary`
+- `toPromptContext()`: 生成 ≤200 tokens 的结构化上下文注入 Agent prompt，替代原始历史的 ~1000+ tokens
+- 意图检测：`detectIntent()` 对消息做关键词匹配（售后/价格/投诉等→对应意图类别）
+- 实体提取：`extractEntities()` 从消息中提取商品名/品牌名（iPhone/华为/小米/NIKE 等）
 
 ### 3.4 检索策略
 
@@ -104,19 +160,55 @@ return_audit_agent
   └── getOrderTime / calculateReceiveDays — 时间计算
 ```
 
+### 4.2.1 analyzeReturnText 内部实现
+
+`ReturnRuleAgentService.analyzeReturnText()` 是退货审核的核心语义分析工具，封装了混合检索的复杂性：
+
+```
+analyzeReturnText(text)
+  ├── LRU 缓存命中？→ 直接返回缓存（3ms，184x 加速）
+  ├── 路径1: hybridKeywordSearch(text) → 向量语义 + 精确关键词
+  ├── 路径2: exactMatchKeywords(text)  → 实体词确认（去重补充）
+  ├── 按 ruleType 分组: escalation / strict_reject / auto_approve
+  ├── 每类 top-3 + 去重 + 字段精简 (keyword→k, score→s)
+  └── 输出: {"escalation":[{"k":"投诉","s":0.383}],"hints":["升级词命中，需语境判断"]}
+```
+
+**LRU 缓存**：线程安全的 `LinkedHashMap`（100 条，access-order），相同退货文本避免重复调 embedding API。
+| 场景 | 冷查询 | 缓存命中 | 加速比 |
+|------|--------|---------|--------|
+| escalation 类 | 562ms | 3ms | 184x |
+| strict_reject 类 | 190ms | 3ms | 58x |
+| auto_approve 类 | 190ms | 3ms | 63x |
+
+**输出精简**：从 ~600 chars 完整 JSON 压缩到 ~150-240 chars 精简格式，~70% token 节省。
+
 ### 4.3 检索策略
 
 | 方式 | 用途 | 实现 |
 |------|------|------|
-| 混合检索 | 扫描退货文本中的规则信号 | 向量路（Milvus HNSW）+ 精确路（三层漏斗） |
+| 混合检索 | 扫描退货文本中的规则信号 | 向量路（Milvus HNSW, vw=0.65, vt=0.26）+ 精确路（三层漏斗, kw=0.30） |
 | 精确匹配 | 确认实体词（12315/律师/消协） | HashMap exact→synonym→fuzzy |
 | 规则读取 | 获取规则完整定义 | `rules.json` 子串 contains() |
 
-**三者互补**：检索回答"文本里有什么关键词"，规则读取回答"这个规则的具体条件是什么"。
+**混合检索权重**（`application.yml`）：
+```yaml
+rule.rag.hybrid:
+  vector-top-k: 6        # 向量路返回 top 6
+  vector-threshold: 0.26  # 语义相似度最低阈值 (L2→cosine 转换后)
+  vector-weight: 0.65     # 向量路得分乘数
+  keyword-weight: 0.30    # 精确路得分乘数
+rule.rag.fuzzy:
+  max-relative-distance: 0.35  # 相对编辑距离上限
+  max-keyword-length: 10       # 仅对 ≤10 字的词做模糊匹配
+```
+
+**三者互补**：检索回答"文本里有什么关键词"，规则读取回答"这个规则的具体条件是什么"。Agent 不直接调向量/精确工具，通过 `analyzeReturnText` 封装，降低推理层的认知负担。
 
 ### 4.4 短路逻辑
 
 ```
+deliveryTime=null 且 receiveTime=null → 直接通过（AA-000 未发货无条件退货）⚠️ 最高优先级
 rejectCount ≥ 3 → 直接转人工（跳过所有检查）
 strict_reject 命中 → 跳过 auto_approve + 时间检查
 信息足够 → 立即 FINISH，不为"完整性"调多余工具
@@ -241,9 +333,11 @@ HNSW 热稳定与冷启动指标完全一致（0 差异）。
 | 版本 | vw | kw | vt | vtk | 索引 | 状态 |
 |------|-----|-----|-----|-----|------|------|
 | v1 初始 | 0.80 | 1.00 | 0.40 | 5 | IVF_FLAT | 已废弃 |
-| v2 首次训练 | 1.31 | 0.65 | 0.30 | 6 | IVF_FLAT→HNSW | 生产中 |
+| v2 首次训练 | 1.31 | 0.65 | 0.30 | 6 | IVF_FLAT→HNSW | 历史记录 |
 | v3 (废弃) | 0.61 | 0.52 | 0.26 | 6 | HNSW | 实测退化已回滚 |
-| 扫描最优 | 0.65 | 0.30 | 0.26 | 6 | HNSW | 配置已更新 |
+| **当前** | **0.65** | **0.30** | **0.26** | **6** | **HNSW** | **生产中** |
+
+> 当前配置来源：`scan_weights.py` 运行时 HTTP 扫描的最优权重，已写入 `application.yml`。
 
 ---
 

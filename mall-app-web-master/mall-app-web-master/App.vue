@@ -366,16 +366,16 @@
 	}
 	/* 骨架屏替代方案 */
 	.Skeleton {
-		background: #f3f3f3;
+		background: #EDE7E0;
 		padding: 20upx 0;
-		border-radius: 8upx;
+		border-radius: $radius-base;
 	}
 
 	/* 图片载入替代方案 */
 	.image-wrapper {
 		font-size: 0;
-		background: #f3f3f3;
-		border-radius: 4px;
+		background: #EDE7E0;
+		border-radius: $radius-sm;
 
 		image {
 			width: 100%;
@@ -397,7 +397,7 @@
 	}
 
 	.common-hover {
-		background: #f5f5f5;
+		background: #F5F0EB;
 	}
 
 	/*边框*/
@@ -427,7 +427,9 @@
 		height: 80upx;
 		line-height: 80upx;
 		font-size: $font-lg + 2upx;
-		font-weight: normal;
+		font-weight: 500;
+		border-radius: 40upx;
+		letter-spacing: 1upx;
 
 		&.no-border:before,
 		&.no-border:after {
@@ -438,14 +440,23 @@
 	uni-button[type=default],
 	button[type=default] {
 		color: $font-color-dark;
+		background: $card-bg;
+		border: 1px solid $border-color-dark;
+	}
+
+	uni-button[type=primary],
+	button[type=primary] {
+		background: linear-gradient(135deg, #C4A882 0%, #D4B896 100%);
+		border: none;
+		box-shadow: 0 4upx 12upx rgba(196, 168, 130, 0.35);
 	}
 
 	/* input 样式 */
 	.input-placeholder {
-		color: #999999;
+		color: #B5AEA5;
 	}
 
 	.placeholder {
-		color: #999999;
+		color: #B5AEA5;
 	}
 </style>

@@ -235,12 +235,16 @@
             value: 3
           },
           {
-            label: '退货中',
+            label: '已关闭',
             value: 4
           },
           {
-            label: '已关闭',
+            label: '无效订单',
             value: 5
+          },
+          {
+            label: '已退货',
+            value: 6
           }
         ],
         orderTypeOptions: [
@@ -315,6 +319,8 @@
           return '已关闭';
         } else if (value === 5) {
           return '无效订单';
+        } else if (value === 6) {
+          return '已退货';
         } else {
           return '待付款';
         }

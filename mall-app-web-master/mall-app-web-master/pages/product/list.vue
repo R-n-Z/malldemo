@@ -233,7 +233,7 @@
 		display: flex;
 		width: 100%;
 		height: 80upx;
-		background: #fff;
+		background: $card-bg;
 		box-shadow: 0 2upx 10upx rgba(0, 0, 0, .06);
 		z-index: 10;
 
@@ -324,7 +324,7 @@
 		.cate-content {
 			width: 630upx;
 			height: 100%;
-			background: #fff;
+			background: $card-bg;
 			float: right;
 			transform: translateX(100%);
 			transition: .3s;
@@ -360,9 +360,9 @@
 
 		.two {
 			height: 64upx;
-			color: #303133;
+			color: $font-color-dark;
 			font-size: 30upx;
-			background: #f8f8f8;
+			background: $page-color-base;
 		}
 
 		.active {
@@ -375,7 +375,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		padding: 0 30upx;
-		background: #fff;
+		background: $card-bg;
 
 		.goods-item {
 			display: flex;
@@ -391,7 +391,7 @@
 		.image-wrapper {
 			width: 100%;
 			height: 330upx;
-			border-radius: 3px;
+			border-radius: 8upx;
 			overflow: hidden;
 
 			image {
@@ -428,7 +428,7 @@
 
 		.price {
 			font-size: $font-lg;
-			color: $uni-color-primary;
+			color: $base-color-dark;
 			line-height: 1;
 
 			&:before {

@@ -4,6 +4,17 @@
 
   "autoApproveRules": [
     {
+      "ruleId": "AA-000",
+      "condition": "未发货订单无条件退货",
+      "receiptDaysMax": null,
+      "allowedReasons": ["*"],
+      "synonyms": ["*"],
+      "examples": ["刚下单还没发货", "付款了但没发货", "还没收到货"],
+      "matchType": "unconditional",
+      "requirements": ["订单未发货（deliveryTime为null且receiveTime为null）"],
+      "note": "下单后即可发起退货申请。只要订单尚未发货，任何退货原因均自动通过。无需检查品类限制、收货天数或退货条件。这是最高优先级规则。"
+    },
+    {
       "ruleId": "AA-001",
       "condition": "七天无理由退货且在有效期内",
       "receiptDaysMax": 7,

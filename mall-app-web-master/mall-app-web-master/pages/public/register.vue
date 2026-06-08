@@ -36,7 +36,7 @@
 
 <style lang='scss'>
 	page {
-		background: #fff;
+		background: $card-bg;
 	}
 	
 	.empty {
@@ -50,7 +50,7 @@
 		justify-content: center;
 		flex-direction: column;
 		align-items: center;
-		background: #fff;
+		background: $card-bg;
 	
 		image {
 			width: 420upx;
@@ -63,7 +63,7 @@
 			color: $font-color-disabled;
 		
 			.navigator {
-				color: $uni-color-primary;
+				color: $base-color-dark;
 				margin-left: 0upx;
 			}
 		}
@@ -75,13 +75,13 @@
 		width: 100vw;
 		height: 100vh;
 		overflow: hidden;
-		background: #fff;
+		background: $card-bg;
 	}
 
 	.wrapper {
 		position: relative;
 		z-index: 90;
-		background: #fff;
+		background: $card-bg;
 		padding-bottom: 40upx;
 	}
 

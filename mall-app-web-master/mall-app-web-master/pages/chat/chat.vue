@@ -172,7 +172,7 @@
 		display: flex;
 		flex-direction: column;
 		height: 100vh;
-		background: #f5f5f5;
+		background: $page-color-base;
 	}
 
 	.chat-header {
@@ -256,7 +256,7 @@
 			flex: 1;
 			height: 70upx;
 			padding: 0 20upx;
-			background: #f5f5f5;
+			background: $page-color-base;
 			border-radius: 35upx;
 			font-size: 28upx;
 		}

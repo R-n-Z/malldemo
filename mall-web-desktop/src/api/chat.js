@@ -1,25 +1,21 @@
-import axios from 'axios'
+import request from './request'
 
-const agentRequest = axios.create({
-  baseURL: 'http://localhost:9900',
-  timeout: 15000
-})
-
-export function createSession(data) {
-  return agentRequest.post('/api/chat', {
-    Id: `desktop_${Date.now()}`,
-    Question: '你好',
-    productName: 'MALL商城'
-  }).then(res => ({ data: { id: (res.data && res.data.sessionId) || 'desktop_' + Date.now() } }))
+export function createChatSession(data) {
+  return request.post('/chat/session/create', data)
 }
 
-export function sendMessage(sessionId, content) {
-  return agentRequest.post('/api/chat', {
-    Id: sessionId,
-    Question: content
-  })
+export function getChatMessages(sessionId) {
+  return request.get('/chat/messages/' + sessionId)
 }
 
-export function getMessages(sessionId) {
-  return agentRequest.get(`/api/chat/session/${sessionId}`)
+export function sendChatMessage(data) {
+  return request.post('/chat/send', data)
+}
+
+export function closeChatSession(sessionId) {
+  return request.post('/chat/session/close/' + sessionId)
+}
+
+export function recallChatMessage(messageId) {
+  return request.post('/chat/recall/' + messageId)
 }

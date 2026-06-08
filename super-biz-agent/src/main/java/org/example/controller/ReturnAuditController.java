@@ -13,8 +13,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
@@ -39,6 +41,11 @@ public class ReturnAuditController {
 
     @Autowired
     private ToolCallbackProvider tools;
+
+    @Value("${mall.admin.base-url:http://localhost:8080}")
+    private String mallAdminBaseUrl;
+
+    private final RestTemplate restTemplate = new RestTemplate();
 
     private final ExecutorService executor = Executors.newCachedThreadPool();
 
@@ -80,7 +87,12 @@ public class ReturnAuditController {
             String report = reportOpt.get();
             logger.info("退货审核完成: applyId={}, 报告长度={}", request.getApplyId(), report.length());
 
-            return parseAuditResult(request.getApplyId(), report);
+            ReturnAuditResponse auditResult = parseAuditResult(request.getApplyId(), report);
+
+            // 审核完成后同步更新 mall-admin 的退货状态
+            syncAuditStatus(request.getApplyId(), auditResult);
+
+            return auditResult;
 
         } catch (Exception e) {
             logger.error("退货审核失败: applyId={}", request.getApplyId(), e);
@@ -240,6 +252,37 @@ public class ReturnAuditController {
             }
         }
         return false;
+    }
+
+    /**
+     * 审核完成后回调 mall-admin 更新退货申请状态
+     * 通过 → status=1（退货中）；拒绝 → status=3（已拒绝）；转人工 → 不更新（待人工处理）
+     */
+    private void syncAuditStatus(Long applyId, ReturnAuditResponse auditResult) {
+        try {
+            int status;
+            String note;
+            if (auditResult.isAuditPassed()) {
+                status = 2;  // 已完成（AI审核通过即完成退款）
+                note = "AI审核通过 — " + auditResult.getReason();
+            } else if (auditResult.isNeedHumanSupport()) {
+                logger.info("转人工处理，不自动更新状态: applyId={}", applyId);
+                return;  // 转人工不更新状态
+            } else {
+                status = 3;  // 已拒绝
+                note = "AI审核拒绝 — " + auditResult.getReason();
+            }
+
+            String url = mallAdminBaseUrl + "/returnApply/audit/status/" + applyId
+                    + "?status=" + status
+                    + "&handleMan=AI自动审核"
+                    + "&handleNote=" + java.net.URLEncoder.encode(note, "UTF-8");
+
+            restTemplate.postForObject(url, null, String.class);
+            logger.info("退货状态已同步到 mall-admin: applyId={}, status={}, note={}", applyId, status, note);
+        } catch (Exception e) {
+            logger.error("同步退货状态失败: applyId={}", applyId, e);
+        }
     }
 
     private String extractMemberUsername(String report) {

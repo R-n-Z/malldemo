@@ -89,7 +89,7 @@
 
 		&.active {
 			color: $base-color;
-			background: #f8f8f8;
+			background: $page-color-base;
 
 			&:before {
 				content: '';
@@ -117,7 +117,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		width: 100%;
-		background: #fff;
+		background: $card-bg;
 		padding-top: 12upx;
 
 		&:after {

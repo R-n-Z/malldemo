@@ -9,7 +9,7 @@
           </el-image>
           <span class="pay-item-name">{{ item.productName }}</span>
           <span>x{{ item.productQuantity }}</span>
-          <span class="pay-item-price">¥{{ (item.productPrice * item.productQuantity).toFixed(2) }}</span>
+          <span class="pay-item-price">¥{{ (Number(item.productPrice || 0) * Number(item.productQuantity || 1)).toFixed(2) }}</span>
         </div>
       </div>
 
@@ -19,10 +19,10 @@
         <el-descriptions-item label="订单号">{{ order.orderSn || order.id }}</el-descriptions-item>
         <el-descriptions-item label="收货人">{{ order.receiverName }} {{ order.receiverPhone }}</el-descriptions-item>
         <el-descriptions-item label="收货地址">{{ order.receiverProvince }}{{ order.receiverCity }}{{ order.receiverRegion }} {{ order.receiverDetailAddress }}</el-descriptions-item>
-        <el-descriptions-item label="商品总额">¥{{ order.totalAmount }}</el-descriptions-item>
-        <el-descriptions-item label="优惠金额">-¥{{ order.promotionAmount || 0 }}</el-descriptions-item>
+        <el-descriptions-item label="商品总额">¥{{ Number(order.totalAmount || 0).toFixed(2) }}</el-descriptions-item>
+        <el-descriptions-item label="优惠金额">-¥{{ Number(order.promotionAmount || 0).toFixed(2) }}</el-descriptions-item>
         <el-descriptions-item label="应付金额">
-          <b class="price-red">¥{{ order.payAmount || order.totalAmount }}</b>
+          <b class="price-red">¥{{ Number(order.payAmount || order.totalAmount || 0).toFixed(2) }}</b>
         </el-descriptions-item>
       </el-descriptions>
 
@@ -37,7 +37,7 @@
       <div class="pay-actions">
         <el-button @click="$router.back()">返回</el-button>
         <el-button type="primary" size="large" @click="doPay" :loading="paying">
-          <i class="el-icon-check"></i> 确认支付 ¥{{ order.payAmount || order.totalAmount }}
+          <i class="el-icon-check"></i> 确认支付 ¥{{ Number(order.payAmount || order.totalAmount || 0).toFixed(2) }}
         </el-button>
       </div>
     </el-card>

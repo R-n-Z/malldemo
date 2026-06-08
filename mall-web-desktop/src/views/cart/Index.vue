@@ -80,15 +80,24 @@ export default {
         return
       }
       try {
+        // 获取默认收货地址
+        var addressRes = await request.get('/member/address/list')
+        var addresses = (addressRes.data) || []
+        var defaultAddr = addresses.find(function(a) { return a.defaultStatus === 1 }) || addresses[0]
+        if (!defaultAddr) {
+          this.$message.warning('请先在个人中心添加收货地址')
+          return
+        }
         var cartIds = this.selectedItems.map(function(i) { return i.id })
         var res = await request.post('/order/generateOrder', {
-          memberReceiveAddressId: 1,
+          memberReceiveAddressId: defaultAddr.id,
           payType: 1,
           cartIds: cartIds,
           useIntegration: 0
         })
         var order = res.data && res.data.order
         if (order && order.id) {
+          this.$store.dispatch('cart/fetchCart')
           this.$router.push('/pay/' + order.id)
         } else {
           this.$message.error('下单失败，请重试')

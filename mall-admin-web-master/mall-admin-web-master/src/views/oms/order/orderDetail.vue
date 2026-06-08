@@ -480,6 +480,8 @@
           return '已关闭';
         } else if (value === 5) {
           return '无效订单';
+        } else if (value === 6) {
+          return '已退货';
         } else {
           return '待付款';
         }
@@ -549,8 +551,11 @@
         } else if (value === 3) {
           //已完成
           return 4;
+        }else if(value === 6) {
+          //已退货
+          return 5;
         }else {
-          //待付款、已关闭、无限订单
+          //待付款、已关闭、无效订单
           return 1;
         }
       },

@@ -13,7 +13,7 @@
 					<text>推荐使用支付宝支付</text>
 				</view>
 				<label class="radio">
-					<radio value="" color="#fa436a" :checked='payType == 1' />
+					<radio value="" color="#C4A882" :checked='payType == 1' />
 					</radio>
 				</label>
 			</view>
@@ -23,7 +23,7 @@
 					<text class="tit">微信支付</text>
 				</view>
 				<label class="radio">
-					<radio value="" color="#fa436a" :checked='payType == 2' />
+					<radio value="" color="#C4A882" :checked='payType == 2' />
 					</radio>
 				</label>
 			</view>
@@ -102,7 +102,7 @@
 
 		.price {
 			font-size: 50upx;
-			color: #303133;
+			color: $font-color-dark;
 			margin-top: 12upx;
 
 			&:before {

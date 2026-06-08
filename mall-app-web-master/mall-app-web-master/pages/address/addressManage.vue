@@ -30,7 +30,7 @@
 
 		<view class="row default-row">
 			<text class="tit">设为默认</text>
-			<switch :checked="addressData.defaultStatus==1" color="#fa436a" @change="switchChange" />
+			<switch :checked="addressData.defaultStatus==1" color="#C4A882" @change="switchChange" />
 		</view>
 		<button class="add-btn" @click="confirm">提交</button>
 	</view>

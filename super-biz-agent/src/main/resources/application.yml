@@ -23,7 +23,7 @@ milvus:
 spring:
   ai:
     dashscope:
-      api-key: ${DASHSCOPE_API_KEY:sk-3aa3426857b94415a27a775ca88a6dfb}  # 从环境变量读取或使用默认值
+      api-key: ${DASHSCOPE_API_KEY:sk-6e3e3da5023240148a98f4273a54ed35}  # 从环境变量读取或使用默认值
       chat:
         options:
           timeout: 180000  # 超时时间180秒（3分钟）
@@ -34,11 +34,12 @@ spring:
           multiplier: 2  # 重试间隔倍数
           max-interval: 10000  # 最大重试间隔10秒
     
-    # Spring AI MCP 客户端配置
-    # 如果使用mock数据，请注释这部分内容
+    # Spring AI MCP 客户端配置（需要 MCP 时取消注释并配置端点）
+    # 启用后 ToolCallbackProvider 自动加载 MCP 工具, 与本地 @Tool 合并注入 Agent
+    # AIOps Mock 模式 → 设置 cls.mock-enabled: true 替代 MCP
 #    mcp:
 #      client:
-#        enabled: true
+#        enabled: ${MCP_ENABLED:false}
 #        name: tencent-mcp-server
 #        version: 1.0.0
 #        request-timeout: 60s
@@ -46,13 +47,16 @@ spring:
 #        sse:
 #          connections:
 #            tencent-cls:
-#              url: https://mcp-api.tencent-cloud.com
-#              sse-endpoint: /sse/92XXXXXXXXb4  # 完整的SSE端点路径
+#              url: ${MCP_CLS_URL:https://mcp-api.tencent-cloud.com}
+#              sse-endpoint: ${MCP_CLS_ENDPOINT:/sse/YOUR_ENDPOINT_ID}
+#            tencent-monitor:
+#              url: ${MCP_MONITOR_URL:https://mcp-api.tencent-cloud.com}
+#              sse-endpoint: ${MCP_MONITOR_ENDPOINT:/sse/YOUR_ENDPOINT_ID}
 
 # 阿里云 DashScope Embedding API 配置
 dashscope:
   api:
-    key: ${DASHSCOPE_API_KEY:sk-3aa3426857b94415a27a775ca88a6dfb}  # 从环境变量读取或使用默认值（用于自定义配置）
+    key: ${DASHSCOPE_API_KEY:sk-6e3e3da5023240148a98f4273a54ed35}  # 从环境变量读取或使用默认值（用于自定义配置）
   embedding:
     model: text-embedding-v4  # 阿里云文本向量化模型
 
@@ -74,8 +78,9 @@ prometheus:
   mock-enabled: false  # 是否启用 Mock 模式（用于测试）
 
 # CLS 云日志服务配置
+# MCP 启用时使用真实 CLS API; MCP 未启用时 cls.mock-enabled=true 使用模拟日志
 cls:
-  mock-enabled: false  # 是否启用 Mock 模式（用于测试，设为 true 返回与告警关联的模拟日志数据）
+  mock-enabled: true  # MCP 未启用时设为 true (模拟数据); MCP 启用后自动切换为真实查询
 
 # mall-admin 服务地址（Agent 工具调用用）
 mall:

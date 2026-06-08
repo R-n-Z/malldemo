@@ -27,6 +27,12 @@ public class ConversationState {
     /** 当前会话轮次（一问一答为 1 轮） */
     private int turnCount = 0;
 
+    /** 会话绑定的商品ID（首次绑定后不变，用户从商品详情页进入时为非null） */
+    private Long boundProductId = null;
+
+    /** 会话绑定的商品名称 */
+    private String boundProductName = null;
+
     /** 超过 3 轮的旧对话摘要 */
     private String summary = "";
 
@@ -87,6 +93,14 @@ public class ConversationState {
         this.pendingQuestion = "";
     }
 
+    /** 绑定会话到指定商品。首次绑定后不再更改，防止中途切换商品导致混乱。 */
+    public void bindProduct(Long productId, String productName) {
+        if (this.boundProductId == null && productId != null && productId > 0) {
+            this.boundProductId = productId;
+            this.boundProductName = productName;
+        }
+    }
+
     // ==================== Prompt 上下文生成 ====================
 
     /**
@@ -105,6 +119,10 @@ public class ConversationState {
         }
         if (!pendingQuestion.isEmpty()) {
             sb.append(", 待澄清=").append(pendingQuestion);
+        }
+        if (boundProductName != null && !boundProductName.isEmpty()) {
+            sb.append(", 绑定商品=").append(boundProductName)
+              .append("(ID:").append(boundProductId).append(")");
         }
         sb.append("\n");
 
@@ -135,6 +153,9 @@ public class ConversationState {
     public String getPendingQuestion() { return pendingQuestion; }
     public int getTurnCount() { return turnCount; }
     public List<Map<String, String>> getRecentHistory() { return new ArrayList<>(recentHistory); }
+    public Long getBoundProductId() { return boundProductId; }
+    public String getBoundProductName() { return boundProductName; }
+    public boolean hasBoundProduct() { return boundProductId != null; }
 
     private static String truncate(String s, int maxLen) {
         if (s == null) return "";

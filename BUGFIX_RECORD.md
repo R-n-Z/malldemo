@@ -1,7 +1,82 @@
 # Bug 修复记录
 
 **项目**: MALL 电商平台  
-**最后更新**: 2026-05-27
+**最后更新**: 2026-06-08
+
+---
+
+## 2026-06-08 Agent 商品 ID 持久绑定
+
+### Enhancement: 客服 Agent 会话级商品绑定
+
+**问题**: 从商品详情页进入客服后，只有明确提到商品名时 Agent 才正确回答。追问"还有别的颜色吗""能退货吗"等不带商品名的消息时，Agent 丢失上下文。
+
+**文件**:
+- `super-biz-agent/.../dto/ConversationState.java` — 新增 `boundProductId`/`boundProductName` 字段 + `bindProduct()` 方法（首次写入胜出）+ `hasBoundProduct()` + `toPromptContext()` 输出绑定信息
+- `super-biz-agent/.../controller/ChatController.java` — `chat()` 请求解析后调用 `session.bindProduct()`；`ChatRequest` 新增 `productId` 字段；流式端点同步支持
+- `super-biz-agent/.../service/ChatService.java` — 新增 `resolveProductName()`（会话绑定>请求传入）+ `buildProductContext()`（统一的商品上下文模板）；`createSupervisorAgent` + 4 个 buildXxxAgent + `buildSupervisorPrompt` 全部使用解析后的有效商品名
+- `prompts/chat/escalation.md`, `chitchat.md` — 添加 `{productContext}` 占位符
+- `prompts/chat/supervisor.md` — 路由规则第3条改为"绑定商品时直接路由，不追问澄清"
+
+**效果**: 第1轮绑定后，后续所有追问（无论是否提商品名）Agent 都自动关联绑定商品。验证结果：问"有什么颜色"→"还有别的颜色吗"→"支持5G吗"，三轮回答均正确关联 OPPO Reno8。
+
+---
+
+### Feature: PC端商品详情页新增客服入口
+
+**文件**: `mall-web-desktop/src/views/product/Index.vue`, `src/components/ChatWidget.vue`, `src/api/chat.js`  
+**需求**: 商品详情页没有客服入口，用户无法在购买前咨询商品问题  
+**实现**:
+1. 新建 `src/api/chat.js` — 封装 `/chat/*` 全部 API（createChatSession / getChatMessages / sendChatMessage / closeChatSession / recallChatMessage）
+2. 重写 `ChatWidget.vue`：支持产品上下文（productId/productName/productPic）、快捷问题、轮询等待 Agent 回复（最多15秒）、消息格式化、撤回状态显示
+3. 商品详情页底部操作栏新增"客服"圆形按钮（通过 ref 触发 ChatWidget 抽屉），客服组件始终挂载，首次打开自动创建会话
+4. **商家端打通**：`ChatServiceImpl` 在创建会话时通过 WebSocket `/topic/chat/newSession` 广播，商家在 mall-admin-web 接管会话后回复写入 DB 并推送到 `/topic/chat/{sessionId}`
+
+### Bug 6: PC端"立即购买"功能不可用
+
+**文件**: `mall-web-desktop/src/views/product/Index.vue`  
+**现象**: 点击"立即购买"后下单失败或使用错误的地址/SKU  
+**根因**:
+1. 加购时 `skuId: null` — 未传递商品 SKU，后端无法正确计算价格
+2. `memberReceiveAddressId: 1` — 硬编码地址，忽略了用户实际默认地址
+3. 先 `dispatch('cart/addItem')` 再 `get('/cart/list')` 取最后一项 — 存在竞态风险
+**修复**:
+1. 商品详情加载时存储 `skuStockList`，加购/购买时取第一个可用 SKU 的 ID
+2. 下单前调用 `/member/address/list` 获取默认地址（`defaultStatus=1` 优先，其次取列表第一项）
+3. 改成直接用 `request.post('/cart/add', ...)` 加购 + 同链路下单，减少 store 中间层竞态
+4. 无地址时提示用户先添加地址
+
+### 附带修复: 购物车"加入购物车"也使用 SKU
+
+同上文件，`addToCart()` 方法也改为从 `getActiveSku()` 获取 SKU ID，不再传 null。
+
+---
+
+### Bug 3: PC端购物车价格显示错误 — 商品基础价覆盖SKU价
+
+**文件**: `mall-web-desktop/src/store/modules/cart.js`  
+**现象**: 购物车中显示的价格与后端下单实际计算的价格不一致（前端显示 ¥2299，实际扣款 ¥2499）  
+**根因**: `fetchCart` 中并行获取商品详情后，用 `product.price`（商品基础价 2299）覆盖了购物车 API 返回的 `item.price`（SKU 价格 2499）。购物车 API 已返回正确 SKU 价格，无需从商品详情重取  
+**修复**: 价格、名称、图片均优先使用购物车 API 已有的字段（`item.price` / `item.productName` / `item.productPic`），商品详情 API 仅作为兜底
+
+### Bug 4: PC端下单地址硬编码为ID=1
+
+**文件**: `mall-web-desktop/src/views/cart/Index.vue`  
+**现象**: 无论用户设置哪个默认地址，下单时始终使用地址 ID=1  
+**根因**: `checkout()` 方法中 `memberReceiveAddressId: 1` 硬编码，没有获取用户真实地址  
+**修复**: 下单前调用 `/member/address/list` 获取地址列表，优先使用 `defaultStatus=1` 的默认地址，其次取列表第一个。无地址时提示用户添加。下单成功后刷新购物车
+
+### Bug 5: PC端 order.js API 函数缺失
+
+**文件**: `mall-web-desktop/src/api/order.js`  
+**现象**: `generateConfirmOrder` 和 `generateOrder` 未定义，购物车直接通过 `request.post()` 裸调 API  
+**修复**: 新增 `generateConfirmOrder(cartIds)` 和 `generateOrder(data)` 两个导出函数
+
+### 附带修复: 支付页金额显示格式
+
+**文件**: `mall-web-desktop/src/views/pay/Index.vue`  
+**现象**: Java BigDecimal `2399.0000` 在 JS 中丢失小数位显示  
+**修复**: 所有金额展示统一使用 `Number(...).toFixed(2)` 格式化
 
 ---
 
@@ -236,14 +311,19 @@ Agent 对话链中缺失关键上下文：agent 不知道**哪个用户**在问*
 
 **Agent 对话与商品绑定**: 用户说"这个""它""该商品"等指代词时，Agent 根据会话绑定的 productName 自动关联到当前商品
 
-### 4 个 Agent
+### 项目中的 Agent（共 7 个）
 
 | # | 名称 | 类型 | 用途 |
 |---|------|------|------|
-| 1 | intelligent_assistant | ReactAgent | 客服对话 `/api/chat` |
-| 2 | planner_agent | ReactAgent | 告警分解（AiOps） |
-| 3 | executor_agent | ReactAgent | 运维执行（AiOps） |
-| 4 | ai_ops_supervisor | SupervisorAgent | 编排 planner+executor |
+| 1 | agent_router | SupervisorAgent | 客服路由控制器 `/api/chat` |
+| 2 | pre_sales_agent | ReactAgent | 售前咨询（商品/价格/对比/推荐） |
+| 3 | post_sales_agent | ReactAgent | 售后支持（退货/退款/物流/保修） |
+| 4 | escalation_agent | ReactAgent | 人工升级（投诉/复杂纠纷） |
+| 5 | chitchat_agent | ReactAgent | 闲聊处理（问候/感谢） |
+| 6 | return_audit_agent | ReactAgent | 退货审核 `/api/return/audit` |
+| 7 | rule_judge_agent | ReactAgent | 规则判定专家（语义消歧） |
+
+> **架构演进**: 退货审核已从 Plan-Execute (Planner+Executor+Supervisor) 回退为单 ReAct Agent。设计经验保存在 `super-biz-agent/rag-test/docs/plan_execute_patterns.md`。
 
 ---
 
@@ -271,4 +351,4 @@ Agent 对话链中缺失关键上下文：agent 不知道**哪个用户**在问*
 - `calculateReceiveDays` — 根据收货时间计算处于哪个窗口
 - `checkEscalationKeywords` — 检测投诉/12315/律师等敏感词自动升级
 
-**退货审核Agent架构**（`ReturnAgentService`）: Planner-Executor-Supervisor 三体模式，9个工具，独立 `POST /api/return/audit` API，供商家后台调用
+**退货审核Agent架构**（`ReturnAgentService`）: 单 ReAct Agent + 7 工具 + 判定框架 prompt，短路逻辑内置，支持独立 `POST /api/return/audit` API 和客服对话内嵌两种调用方式。已从 Plan-Execute 三 Agent 模式回退为 ReAct。

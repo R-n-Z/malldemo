@@ -3,28 +3,20 @@ package org.example.controller;
 import com.alibaba.cloud.ai.dashscope.api.DashScopeApi;
 import com.alibaba.cloud.ai.dashscope.chat.DashScopeChatModel;
 import com.alibaba.cloud.ai.dashscope.chat.DashScopeChatOptions;
-import com.alibaba.cloud.ai.graph.NodeOutput;
-import com.alibaba.cloud.ai.graph.OverAllState;
-import com.alibaba.cloud.ai.graph.agent.ReactAgent;
 import com.alibaba.cloud.ai.graph.agent.flow.agent.SupervisorAgent;
-import com.alibaba.cloud.ai.graph.streaming.OutputType;
-import com.alibaba.cloud.ai.graph.streaming.StreamingOutput;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.Getter;
 import lombok.Setter;
 import org.example.dto.ConversationState;
-import org.example.service.AiOpsService;
 import org.example.service.ChatService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
-import reactor.core.publisher.Flux;
 
 import java.io.IOException;
 import java.util.*;
@@ -44,9 +36,6 @@ public class ChatController {
 
     private static final Logger logger = LoggerFactory.getLogger(ChatController.class);
 
-    @Autowired
-    private AiOpsService aiOpsService;
-    
     @Autowired
     private ChatService chatService;
 
@@ -75,6 +64,7 @@ public class ChatController {
             String sessionId;
             String question;
             String productName;
+            Long productId = null;
             List<Map<String, String>> history;
             String contextSummary = "";
 
@@ -97,7 +87,7 @@ public class ChatController {
 
                 Long userId = lng(userMap.get("userId"));
                 String username = str(userMap.get("username"), null);
-                Long productId = lng(productMap.get("productId"));
+                productId = lng(productMap.get("productId"));
                 contextSummary = String.format("用户ID=%d(%s) 商品ID=%d(%s)",
                         userId, username, productId, productName);
 
@@ -118,6 +108,12 @@ public class ChatController {
 
             // 获取或创建会话
             SessionInfo session = getOrCreateSession(sessionId);
+
+            // 绑定商品到会话状态（首次绑定后跨turn持久生效）
+            // productId 从上文的 ContextEnvelope 解析中获得，旧格式时为 null
+            if (productId != null && productId > 0) {
+                session.bindProduct(productId, productName);
+            }
 
             // 优先用请求中的 history（来自DB），否则用内存中的
             if (history != null && !history.isEmpty()) {
@@ -207,7 +203,12 @@ public class ChatController {
 
                 // 获取或创建会话
                 SessionInfo session = getOrCreateSession(request.getId());
-                
+
+                // 绑定商品（流式端点同样支持持久绑定）
+                if (request.getProductId() != null && request.getProductId() > 0) {
+                    session.bindProduct(request.getProductId(), request.getProductName());
+                }
+
                 // 获取历史消息
                 List<Map<String, String>> history = session.getHistory();
                 logger.info("ReactAgent 会话历史消息对数: {}", history.size() / 2);
@@ -279,102 +280,6 @@ public class ChatController {
 
         return emitter;
     }
-
-    /**
-     * AI 智能运维接口（SSE 流式模式）- 自动分析告警并生成运维报告
-     * 无需用户输入，自动执行告警分析流程
-     */
-    @PostMapping(value = "/ai_ops", produces = "text/event-stream;charset=UTF-8")
-    public SseEmitter aiOps() {
-        SseEmitter emitter = new SseEmitter(600000L); // 10分钟超时（告警分析可能较慢）
-
-        executor.execute(() -> {
-            try {
-                logger.info("收到 AI 智能运维请求 - 启动多 Agent 协作流程");
-
-                DashScopeApi dashScopeApi = chatService.createDashScopeApi();
-                DashScopeChatModel chatModel = DashScopeChatModel.builder()
-                        .dashScopeApi(dashScopeApi)
-                        .defaultOptions(DashScopeChatOptions.builder()
-                                .withModel(DashScopeChatModel.DEFAULT_MODEL_NAME)
-                                .withTemperature(0.3)
-                                .withMaxToken(8000)
-                                .withTopP(0.9)
-                                .build())
-                        .build();
-
-                ToolCallback[] toolCallbacks = tools.getToolCallbacks();
-
-                emitter.send(SseEmitter.event().name("message").data(SseMessage.content("正在读取告警并拆解任务...\n")));
-                
-                // 调用 AiOpsService 执行分析流程
-                Optional<OverAllState> overAllStateOptional = aiOpsService.executeAiOpsAnalysis(chatModel, toolCallbacks);
-
-                if (overAllStateOptional.isEmpty()) {
-                    emitter.send(SseEmitter.event().name("message")
-                            .data(SseMessage.error("多 Agent 编排未获取到有效结果"), MediaType.APPLICATION_JSON));
-                    emitter.complete();
-                    return;
-                }
-
-                OverAllState state = overAllStateOptional.get();
-                logger.info("AI Ops 编排完成，开始提取最终报告...");
-
-                // 提取最终报告
-                Optional<String> finalReportOptional = aiOpsService.extractFinalReport(state);
-
-                // 输出最终报告
-                if (finalReportOptional.isPresent()) {
-                    String finalReportText = finalReportOptional.get();
-                    logger.info("提取到 Planner 最终报告，长度: {}", finalReportText.length());
-                    
-                    // 发送分隔线
-                    emitter.send(SseEmitter.event().name("message")
-                            .data(SseMessage.content("\n\n" + "=".repeat(60) + "\n"), MediaType.APPLICATION_JSON));
-                    
-                    // 发送完整的告警分析报告
-                    emitter.send(SseEmitter.event().name("message")
-                            .data(SseMessage.content("📋 **告警分析报告**\n\n"), MediaType.APPLICATION_JSON));
-                    
-                    int chunkSize = 50;
-                    for (int i = 0; i < finalReportText.length(); i += chunkSize) {
-                        int end = Math.min(i + chunkSize, finalReportText.length());
-                        String chunk = finalReportText.substring(i, end);
-                        
-                        emitter.send(SseEmitter.event().name("message")
-                                .data(SseMessage.content(chunk), MediaType.APPLICATION_JSON));
-                    }
-                    
-                    // 发送结束分隔线
-                    emitter.send(SseEmitter.event().name("message")
-                            .data(SseMessage.content("\n" + "=".repeat(60) + "\n\n"), MediaType.APPLICATION_JSON));
-                    
-                    logger.info("最终报告已完整输出");
-                } else {
-                    logger.warn("未能提取到 Planner 最终报告");
-                    emitter.send(SseEmitter.event().name("message")
-                            .data(SseMessage.content("⚠️ 多 Agent 流程已完成，但未能生成最终报告。"), MediaType.APPLICATION_JSON));
-                }
-
-                emitter.send(SseEmitter.event().name("message").data(SseMessage.done(), MediaType.APPLICATION_JSON));
-                emitter.complete();
-                logger.info("AI Ops 多 Agent 编排完成");
-
-            } catch (Exception e) {
-                logger.error("AI Ops 多 Agent 协作失败", e);
-                try {
-                    emitter.send(SseEmitter.event().name("message")
-                            .data(SseMessage.error("AI Ops 流程失败: " + e.getMessage()), MediaType.APPLICATION_JSON));
-                } catch (IOException ex) {
-                    logger.error("发送错误消息失败", ex);
-                }
-                emitter.completeWithError(e);
-            }
-        });
-
-        return emitter;
-    }
-
 
     /**
      * 获取会话信息
@@ -493,6 +398,19 @@ public class ChatController {
             lock.lock();
             try {
                 return conversationState;
+            } finally {
+                lock.unlock();
+            }
+        }
+
+        /** 将会话绑定到指定商品（首次绑定后不变，agent 重启后由请求重新驱动绑定） */
+        public void bindProduct(Long productId, String productName) {
+            lock.lock();
+            try {
+                conversationState.bindProduct(productId, productName);
+                if (conversationState.hasBoundProduct()) {
+                    logger.info("会话 {} 绑定商品: id={}, name={}", sessionId, productId, productName);
+                }
             } finally {
                 lock.unlock();
             }
@@ -658,6 +576,10 @@ public class ChatController {
         @com.fasterxml.jackson.annotation.JsonProperty(value = "productName")
         @com.fasterxml.jackson.annotation.JsonAlias({"productName", "ProductName"})
         private String productName;
+
+        @com.fasterxml.jackson.annotation.JsonProperty(value = "productId")
+        @com.fasterxml.jackson.annotation.JsonAlias({"productId", "ProductId"})
+        private Long productId;
     }
 
     /**

@@ -85,7 +85,7 @@
 
 <style lang='scss'>
 	page {
-		background: #fff;
+		background: $card-bg;
 	}
 
 	.container {
@@ -94,13 +94,13 @@
 		width: 100vw;
 		height: 100vh;
 		overflow: hidden;
-		background: #fff;
+		background: $card-bg;
 	}
 
 	.wrapper {
 		position: relative;
 		z-index: 90;
-		background: #fff;
+		background: $card-bg;
 		padding-bottom: 40upx;
 	}
 
@@ -209,7 +209,7 @@
 		line-height: 76upx;
 		border-radius: 50px;
 		margin-top: 70upx;
-		background: $uni-color-primary;
+		background: $base-color-dark;
 		color: #fff;
 		font-size: $font-lg;
 
@@ -224,7 +224,7 @@
 		line-height: 76upx;
 		border-radius: 50px;
 		margin-top: 40upx;
-		background: $uni-color-primary;
+		background: $base-color-dark;
 		color: #fff;
 		font-size: $font-lg;
 	

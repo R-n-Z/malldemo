@@ -110,7 +110,7 @@
 			justify-content: space-between;
 			align-items: center;
 			padding-bottom: 16upx;
-			border-bottom: 1px solid #f5f5f5;
+			border-bottom: 1px solid $page-color-base;
 
 			.order-sn { font-size: 26upx; color: #666; }
 			.status { font-size: 26upx; font-weight: 600; }
@@ -146,7 +146,7 @@
 			font-size: 24upx;
 			color: #999;
 			padding-top: 12upx;
-			border-top: 1px solid #f5f5f5;
+			border-top: 1px solid $page-color-base;
 		}
 
 		.reject-note {

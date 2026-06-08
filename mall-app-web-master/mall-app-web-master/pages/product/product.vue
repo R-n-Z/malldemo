@@ -763,783 +763,165 @@
 </script>
 
 <style lang='scss'>
-	page {
-		background: $page-color-base;
-		padding-bottom: 160upx;
+// ============================================================
+// 商品详情 — 现代极简暖木色系
+// ============================================================
+page { background: $page-color-base; padding-bottom: 160upx; }
+
+.icon-you { font-size: $font-base + 2upx; color: $font-color-light; }
+
+.carousel { height: 750upx; position: relative;
+	swiper { height: 100%; }
+	.image-wrapper { width: 100%; height: 100%; }
+	.swiper-item { display: flex; justify-content: center; align-content: center; height: 750upx; overflow: hidden;
+		image { width: 100%; height: 100%; }
 	}
+}
 
-	.icon-you {
-		font-size: $font-base + 2upx;
-		color: #888;
+.introduce-section { background: $card-bg; padding: 24upx 30upx 20upx;
+	.title { font-size: 34upx; font-weight: 600; color: $font-color-dark; line-height: 1.5; margin-bottom: 4upx; }
+	.title2 { font-size: 26upx; color: $font-color-light; line-height: 1.5; }
+	.price-box { display: flex; align-items: baseline; padding: 16upx 0 8upx; font-size: 26upx; color: $base-color-dark; }
+	.price { font-size: 44upx; font-weight: 700; color: $base-color-dark; }
+	.m-price { margin: 0 12upx; color: $font-color-disabled; text-decoration: line-through; }
+	.coupon-tip { align-items: center; padding: 4upx 12upx; background: linear-gradient(135deg, $base-color, $base-color-dark); font-size: 22upx; color: #fff; border-radius: 16upx; line-height: 1.3; transform: translateY(-4upx); }
+	.bot-row { display: flex; align-items: center; height: 44upx; font-size: $font-sm; color: $font-color-light;
+		text { flex: 1; }
 	}
+}
 
-	.carousel {
-		height: 722upx;
-		position: relative;
+.share-section { display: flex; align-items: center; color: $font-color-base; background: linear-gradient(135deg, #F5F0EB 0%, #EDE5DA 100%); padding: 14upx 30upx;
+	.share-icon { display: flex; align-items: center; justify-content: center; width: 72upx; height: 34upx; line-height: 1; border: 1px solid $base-color; border-radius: 16upx; position: relative; overflow: hidden; font-size: 22upx; color: $base-color-dark; background: rgba(196, 168, 130, 0.10); }
+	.icon-xingxing { position: relative; z-index: 1; font-size: 22upx; margin-right: 6upx; color: $base-color-dark; line-height: 1; }
+	.tit { font-size: $font-base; margin-left: 12upx; }
+	.icon-bangzhu1 { padding: 10upx; font-size: 28upx; line-height: 1; color: $font-color-light; }
+	.share-btn { flex: 1; text-align: right; font-size: $font-sm; color: $base-color-dark; }
+}
 
-		swiper {
-			height: 100%;
-		}
-
-		.image-wrapper {
-			width: 100%;
-			height: 100%;
-		}
-
-		.swiper-item {
-			display: flex;
-			justify-content: center;
-			align-content: center;
-			height: 750upx;
-			overflow: hidden;
-
-			image {
-				width: 100%;
-				height: 100%;
-			}
-		}
-
+.c-list { font-size: 26upx; color: $font-color-base; background: $card-bg;
+	.c-row { display: flex; align-items: center; padding: 22upx 30upx; position: relative; }
+	.tit { width: 140upx; color: $font-color-base; }
+	.con { flex: 1; color: $font-color-dark; font-weight: 500;
+		.selected-text { margin-right: 10upx; }
 	}
+	.bz-list { height: 40upx; font-size: 26upx; color: $font-color-dark;
+		text { display: inline-block; margin-right: 30upx; }
+	}
+	.con-list { flex: 1; display: flex; flex-direction: column; color: $font-color-dark; line-height: 40upx; }
+	.red { color: $base-color-dark; }
+}
 
-	/* 标题简介 */
-	.introduce-section {
-		background: #fff;
-		padding: 20upx 30upx;
+.eva-section { display: flex; flex-direction: column; padding: 24upx 30upx; background: $card-bg; margin-top: 16upx;
+	.e-header { display: flex; align-items: center; height: 70upx; font-size: 26upx; color: $font-color-light;
+		.tit { font-size: 30upx; font-weight: 600; color: $font-color-dark; margin-right: 4upx; }
+		.tip { flex: 1; text-align: right; }
+		.icon-you { margin-left: 10upx; }
+	}
+}
+.eva-box { display: flex; padding: 20upx 0;
+	.portrait { flex-shrink: 0; width: 80upx; height: 80upx; border-radius: 50%; }
+	.right { flex: 1; display: flex; flex-direction: column; font-size: $font-base; color: $font-color-base; padding-left: 26upx;
+		.con { font-size: $font-base; color: $font-color-dark; padding: 16upx 0; }
+		.bot { display: flex; justify-content: space-between; font-size: $font-sm; color: $font-color-light; }
+	}
+}
 
-		.title {
-			font-size: 32upx;
-			color: $font-color-dark;
-			height: 50upx;
-			line-height: 50upx;
-		}
+.detail-desc { background: $card-bg; margin-top: 16upx; padding-bottom: 32upx;
+	.d-header { display: flex; justify-content: center; align-items: center; height: 80upx; font-size: 28upx; font-weight: 600; color: $font-color-dark; position: relative;
+		text { padding: 0 24upx; background: $card-bg; position: relative; z-index: 1; }
+		&:after { position: absolute; left: 50%; top: 50%; transform: translateX(-50%); width: 260upx; height: 0; content: ''; border-bottom: 1px solid $border-color-dark; }
+	}
+}
+.detail-desc ::v-deep img { width: 100%; }
 
-		.title2 {
-			font-size: 28upx;
-			color: $font-color-light;
-			height: 46upx;
-			line-height: 46upx;
-		}
-
-		.price-box {
-			display: flex;
-			align-items: baseline;
-			height: 64upx;
-			padding: 10upx 0;
-			font-size: 26upx;
-			color: $uni-color-primary;
-		}
-
-		.price {
-			font-size: $font-lg + 2upx;
-		}
-
-		.m-price {
-			margin: 0 12upx;
-			color: $font-color-light;
-			text-decoration: line-through;
-		}
-
-		.coupon-tip {
-			align-items: center;
-			padding: 4upx 10upx;
-			background: $uni-color-primary;
-			font-size: $font-sm;
-			color: #fff;
-			border-radius: 6upx;
-			line-height: 1;
-			transform: translateY(-4upx);
-		}
-
-		.bot-row {
-			display: flex;
-			align-items: center;
-			height: 50upx;
-			font-size: $font-sm;
-			color: $font-color-light;
-
-			text {
-				flex: 1;
-			}
+.attr-content { padding: 10upx 30upx;
+	.a-t { display: flex;
+		image { width: 170upx; height: 170upx; flex-shrink: 0; margin-top: -40upx; border-radius: 12upx; }
+		.right { display: flex; flex-direction: column; padding-left: 24upx; font-size: 26upx; color: $font-color-base; line-height: 42upx;
+			.price { font-size: $font-lg; font-weight: 700; color: $base-color-dark; margin-bottom: 10upx; }
+			.selected-text { margin-right: 10upx; }
 		}
 	}
-
-	/* 分享 */
-	.share-section {
-		display: flex;
-		align-items: center;
-		color: $font-color-base;
-		background: linear-gradient(left, #fdf5f6, #fbebf6);
-		padding: 12upx 30upx;
-
-		.share-icon {
-			display: flex;
-			align-items: center;
-			width: 70upx;
-			height: 30upx;
-			line-height: 1;
-			border: 1px solid $uni-color-primary;
-			border-radius: 4upx;
-			position: relative;
-			overflow: hidden;
-			font-size: 22upx;
-			color: $uni-color-primary;
-
-			&:after {
-				content: '';
-				width: 50upx;
-				height: 50upx;
-				border-radius: 50%;
-				left: -20upx;
-				top: -12upx;
-				position: absolute;
-				background: $uni-color-primary;
-			}
-		}
-
-		.icon-xingxing {
-			position: relative;
-			z-index: 1;
-			font-size: 24upx;
-			margin-left: 2upx;
-			margin-right: 10upx;
-			color: #fff;
-			line-height: 1;
-		}
-
-		.tit {
-			font-size: $font-base;
-			margin-left: 10upx;
-		}
-
-		.icon-bangzhu1 {
-			padding: 10upx;
-			font-size: 30upx;
-			line-height: 1;
-		}
-
-		.share-btn {
-			flex: 1;
-			text-align: right;
-			font-size: $font-sm;
-			color: $uni-color-primary;
-		}
-
-		.icon-you {
-			font-size: $font-sm;
-			margin-left: 4upx;
-			color: $uni-color-primary;
-		}
+	.attr-list { display: flex; flex-direction: column; font-size: 28upx; color: $font-color-base; padding-top: 30upx; padding-left: 10upx; }
+	.item-list { padding: 20upx 0 0; display: flex; flex-wrap: wrap;
+		text { display: flex; align-items: center; justify-content: center; background: $page-color-base; margin-right: 20upx; margin-bottom: 20upx; border-radius: 40upx; min-width: 60upx; height: 60upx; padding: 0 24upx; font-size: $font-base; color: $font-color-dark; }
+		.selected { background: #F0E8DB; color: $base-color-deep; font-weight: 600; }
 	}
+}
+.no-padding { padding: 0; }
 
-	.c-list {
-		font-size: $font-sm + 2upx;
-		color: $font-color-base;
-		background: #fff;
-
-		.c-row {
-			display: flex;
-			align-items: center;
-			padding: 20upx 30upx;
-			position: relative;
-		}
-
-		.tit {
-			width: 140upx;
-		}
-
-		.con {
-			flex: 1;
-			color: $font-color-dark;
-
-			.selected-text {
-				margin-right: 10upx;
-			}
-		}
-
-		.bz-list {
-			height: 40upx;
-			font-size: $font-sm+2upx;
-			color: $font-color-dark;
-
-			text {
-				display: inline-block;
-				margin-right: 30upx;
-			}
-		}
-
-		.con-list {
-			flex: 1;
-			display: flex;
-			flex-direction: column;
-			color: $font-color-dark;
-			line-height: 40upx;
-		}
-
-		.red {
-			color: $uni-color-primary;
-		}
+.popup { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 99;
+	&.show { display: block;
+		.mask { animation: showPopup 0.2s linear both; }
+		.layer { animation: showLayer 0.2s linear both; }
 	}
+	&.hide {
+		.mask { animation: hidePopup 0.2s linear both; }
+		.layer { animation: hideLayer 0.2s linear both; }
+	}
+	&.none { display: none; }
+	.mask { position: fixed; top: 0; width: 100%; height: 100%; z-index: 1; background-color: rgba(92, 85, 77, 0.45); }
+	.layer { position: fixed; z-index: 99; bottom: 0; width: 100%; min-height: 40vh; border-radius: 24upx 24upx 0 0; background-color: $card-bg;
+		.btn { height: 76upx; line-height: 76upx; border-radius: 38upx; background: linear-gradient(135deg, #C4A882 0%, #D4B896 100%); font-size: 28upx; color: #fff; margin: 30upx auto 20upx; box-shadow: 0 4upx 12upx rgba(196, 168, 130, 0.35); }
+	}
+	@keyframes showPopup { 0% { opacity: 0; } 100% { opacity: 1; } }
+	@keyframes hidePopup { 0% { opacity: 1; } 100% { opacity: 0; } }
+	@keyframes showLayer { 0% { transform: translateY(120%); } 100% { transform: translateY(0%); } }
+	@keyframes hideLayer { 0% { transform: translateY(0); } 100% { transform: translateY(120%); } }
+}
 
-	/* 评价 */
-	.eva-section {
-		display: flex;
-		flex-direction: column;
-		padding: 20upx 30upx;
-		background: #fff;
-		margin-top: 16upx;
+.page-bottom { position: fixed; left: 24upx; bottom: 24upx; z-index: 95; display: flex; justify-content: center; align-items: center; width: 702upx; height: 100upx; background: rgba(250, 247, 243, 0.95); backdrop-filter: blur(10px); box-shadow: 0 4upx 24upx rgba(92, 85, 77, 0.12); border-radius: 50upx; border: 1px solid $border-color-dark;
+	.p-b-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: $font-sm; color: $font-color-base; width: 96upx; height: 80upx;
+		.yticon { font-size: 40upx; line-height: 48upx; color: $font-color-light; }
+		&.active, &.active .yticon { color: $base-color-dark; }
+		.icon-fenxiang2 { font-size: 42upx; transform: translateY(-2upx); }
+		.icon-shoucang { font-size: 46upx; }
+	}
+	.action-btn-group { display: flex; height: 72upx; border-radius: 36upx; overflow: hidden; background: linear-gradient(135deg, #C4A882 0%, #A88D6A 100%); box-shadow: 0 4upx 16upx rgba(196, 168, 130, 0.4); margin-left: 16upx; position: relative;
+		&:after { content: ''; position: absolute; top: 50%; right: 50%; transform: translateY(-50%); height: 28upx; width: 0; border-right: 1px solid rgba(255,255,255,.35); }
+		.action-btn { display: flex; align-items: center; justify-content: center; width: 180upx; height: 100%; font-size: $font-base; font-weight: 600; padding: 0; border-radius: 0; background: transparent; color: #fff; }
+	}
+}
 
-		.e-header {
-			display: flex;
-			align-items: center;
-			height: 70upx;
-			font-size: $font-sm + 2upx;
-			color: $font-color-light;
+.mask { display: flex; align-items: flex-end; position: fixed; left: 0; top: var(--window-top); bottom: 0; width: 100%; background: rgba(0,0,0,0); z-index: 9995; transition: .3s;
+	.mask-content { width: 100%; min-height: 30vh; max-height: 70vh; background: $page-color-base; border-radius: 24upx 24upx 0 0; transform: translateY(100%); transition: .3s; overflow-y: scroll; }
+	&.none { display: none; }
+	&.show { background: rgba(92, 85, 77, 0.45);
+		.mask-content { transform: translateY(0); }
+	}
+}
+.coupon-item { display: flex; flex-direction: column; margin: 20upx 24upx; background: $card-bg; border-radius: 12upx; overflow: hidden;
+	.con { display: flex; align-items: center; position: relative; height: 120upx; padding: 0 30upx;
+		&:after { position: absolute; left: 0; bottom: 0; content: ''; width: 100%; height: 0; border-bottom: 1px dashed $border-color-dark; transform: scaleY(50%); }
+	}
+	.left { display: flex; flex-direction: column; justify-content: center; flex: 1; overflow: hidden; height: 100upx; }
+	.title { font-size: 30upx; font-weight: 600; color: $font-color-dark; margin-bottom: 8upx; }
+	.time { font-size: 22upx; color: $font-color-light; }
+	.right { display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 24upx; color: $font-color-base; height: 100upx; }
+	.price { font-size: 44upx; font-weight: 700; color: $base-color-dark;
+		&:before { content: '￥'; font-size: 32upx; }
+	}
+	.tips { font-size: 22upx; color: $font-color-light; line-height: 60upx; padding-left: 30upx; }
+	.circle { position: absolute; left: -10upx; bottom: -10upx; z-index: 10; width: 22upx; height: 22upx; background: $page-color-base; border-radius: 50%;
+		&.r { left: auto; right: -10upx; }
+	}
+}
 
-			.tit {
-				font-size: $font-base + 2upx;
-				color: $font-color-dark;
-				margin-right: 4upx;
-			}
-
-			.tip {
-				flex: 1;
-				text-align: right;
-			}
-
-			.icon-you {
-				margin-left: 10upx;
+.brand-info { margin-top: 16upx; background-color: $card-bg; display: flex; flex-direction: column;
+	.brand-box { display: flex; align-items: center; padding: 30upx 50upx;
+		.image-wrapper { width: 210upx; height: 70upx;
+			image { width: 100%; height: 100%; }
+		}
+		.title { flex: 1; display: flex; flex-direction: column; font-size: 34upx; font-weight: 600; margin-left: 30upx; color: $font-color-dark;
+			text:last-child { font-size: $font-sm; color: $font-color-light; margin-top: 8upx;
+				&.Skeleton { width: 220upx; }
 			}
 		}
 	}
-
-	.eva-box {
-		display: flex;
-		padding: 20upx 0;
-
-		.portrait {
-			flex-shrink: 0;
-			width: 80upx;
-			height: 80upx;
-			border-radius: 100px;
-		}
-
-		.right {
-			flex: 1;
-			display: flex;
-			flex-direction: column;
-			font-size: $font-base;
-			color: $font-color-base;
-			padding-left: 26upx;
-
-			.con {
-				font-size: $font-base;
-				color: $font-color-dark;
-				padding: 20upx 0;
-			}
-
-			.bot {
-				display: flex;
-				justify-content: space-between;
-				font-size: $font-sm;
-				color: $font-color-light;
-			}
-		}
+	.d-header { display: flex; justify-content: center; align-items: center; height: 80upx; font-size: 28upx; font-weight: 600; color: $font-color-dark; position: relative;
+		text { padding: 0 24upx; background: $card-bg; position: relative; z-index: 1; }
+		&:after { position: absolute; left: 50%; top: 50%; transform: translateX(-50%); width: 260upx; height: 0; content: ''; border-bottom: 1px solid $border-color-dark; }
 	}
-
-	/*  详情 */
-	.detail-desc {
-		background: #fff;
-		margin-top: 16upx;
-
-		.d-header {
-			display: flex;
-			justify-content: center;
-			align-items: center;
-			height: 80upx;
-			font-size: $font-base + 2upx;
-			color: $font-color-dark;
-			position: relative;
-
-			text {
-				padding: 0 20upx;
-				background: #fff;
-				position: relative;
-				z-index: 1;
-			}
-
-			&:after {
-				position: absolute;
-				left: 50%;
-				top: 50%;
-				transform: translateX(-50%);
-				width: 300upx;
-				height: 0;
-				content: '';
-				border-bottom: 1px solid #ccc;
-			}
-		}
-	}
-
-	.detail-desc ::v-deep img{
-	  width: 100%;
-	}
-
-	/* 规格选择弹窗 */
-	.attr-content {
-		padding: 10upx 30upx;
-
-		.a-t {
-			display: flex;
-
-			image {
-				width: 170upx;
-				height: 170upx;
-				flex-shrink: 0;
-				margin-top: -40upx;
-				border-radius: 8upx;
-				;
-			}
-
-			.right {
-				display: flex;
-				flex-direction: column;
-				padding-left: 24upx;
-				font-size: $font-sm + 2upx;
-				color: $font-color-base;
-				line-height: 42upx;
-
-				.price {
-					font-size: $font-lg;
-					color: $uni-color-primary;
-					margin-bottom: 10upx;
-				}
-
-				.selected-text {
-					margin-right: 10upx;
-				}
-			}
-		}
-
-		.attr-list {
-			display: flex;
-			flex-direction: column;
-			font-size: $font-base + 2upx;
-			color: $font-color-base;
-			padding-top: 30upx;
-			padding-left: 10upx;
-		}
-
-		.item-list {
-			padding: 20upx 0 0;
-			display: flex;
-			flex-wrap: wrap;
-
-			text {
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				background: #eee;
-				margin-right: 20upx;
-				margin-bottom: 20upx;
-				border-radius: 100upx;
-				min-width: 60upx;
-				height: 60upx;
-				padding: 0 20upx;
-				font-size: $font-base;
-				color: $font-color-dark;
-			}
-
-			.selected {
-				background: #fbebee;
-				color: $uni-color-primary;
-			}
-		}
-	}
-
-	.no-padding {
-		padding: 0upx 0upx;
-	}
-
-	/*  弹出层 */
-	.popup {
-		position: fixed;
-		left: 0;
-		top: 0;
-		right: 0;
-		bottom: 0;
-		z-index: 99;
-
-		&.show {
-			display: block;
-
-			.mask {
-				animation: showPopup 0.2s linear both;
-			}
-
-			.layer {
-				animation: showLayer 0.2s linear both;
-			}
-		}
-
-		&.hide {
-			.mask {
-				animation: hidePopup 0.2s linear both;
-			}
-
-			.layer {
-				animation: hideLayer 0.2s linear both;
-			}
-		}
-
-		&.none {
-			display: none;
-		}
-
-		.mask {
-			position: fixed;
-			top: 0;
-			width: 100%;
-			height: 100%;
-			z-index: 1;
-			background-color: rgba(0, 0, 0, 0.4);
-		}
-
-		.layer {
-			position: fixed;
-			z-index: 99;
-			bottom: 0;
-			width: 100%;
-			min-height: 40vh;
-			border-radius: 10upx 10upx 0 0;
-			background-color: #fff;
-
-			.btn {
-				height: 66upx;
-				line-height: 66upx;
-				border-radius: 100upx;
-				background: $uni-color-primary;
-				font-size: $font-base + 2upx;
-				color: #fff;
-				margin: 30upx auto 20upx;
-			}
-		}
-
-		@keyframes showPopup {
-			0% {
-				opacity: 0;
-			}
-
-			100% {
-				opacity: 1;
-			}
-		}
-
-		@keyframes hidePopup {
-			0% {
-				opacity: 1;
-			}
-
-			100% {
-				opacity: 0;
-			}
-		}
-
-		@keyframes showLayer {
-			0% {
-				transform: translateY(120%);
-			}
-
-			100% {
-				transform: translateY(0%);
-			}
-		}
-
-		@keyframes hideLayer {
-			0% {
-				transform: translateY(0);
-			}
-
-			100% {
-				transform: translateY(120%);
-			}
-		}
-	}
-
-	/* 底部操作菜单 */
-	.page-bottom {
-		position: fixed;
-		left: 30upx;
-		bottom: 30upx;
-		z-index: 95;
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		width: 690upx;
-		height: 100upx;
-		background: rgba(255, 255, 255, .9);
-		box-shadow: 0 0 20upx 0 rgba(0, 0, 0, .5);
-		border-radius: 16upx;
-
-		.p-b-btn {
-			display: flex;
-			flex-direction: column;
-			align-items: center;
-			justify-content: center;
-			font-size: $font-sm;
-			color: $font-color-base;
-			width: 96upx;
-			height: 80upx;
-
-			.yticon {
-				font-size: 40upx;
-				line-height: 48upx;
-				color: $font-color-light;
-			}
-
-			&.active,
-			&.active .yticon {
-				color: $uni-color-primary;
-			}
-
-			.icon-fenxiang2 {
-				font-size: 42upx;
-				transform: translateY(-2upx);
-			}
-
-			.icon-shoucang {
-				font-size: 46upx;
-			}
-		}
-
-		.action-btn-group {
-			display: flex;
-			height: 76upx;
-			border-radius: 100px;
-			overflow: hidden;
-			box-shadow: 0 20upx 40upx -16upx #fa436a;
-			box-shadow: 1px 2px 5px rgba(219, 63, 96, 0.4);
-			background: linear-gradient(to right, #ffac30, #fa436a, #F56C6C);
-			margin-left: 20upx;
-			position: relative;
-
-			&:after {
-				content: '';
-				position: absolute;
-				top: 50%;
-				right: 50%;
-				transform: translateY(-50%);
-				height: 28upx;
-				width: 0;
-				border-right: 1px solid rgba(255, 255, 255, .5);
-			}
-
-			.action-btn {
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				width: 180upx;
-				height: 100%;
-				font-size: $font-base;
-				padding: 0;
-				border-radius: 0;
-				background: transparent;
-			}
-		}
-	}
-
-	/* 优惠券面板 */
-	.mask {
-		display: flex;
-		align-items: flex-end;
-		position: fixed;
-		left: 0;
-		top: var(--window-top);
-		bottom: 0;
-		width: 100%;
-		background: rgba(0, 0, 0, 0);
-		z-index: 9995;
-		transition: .3s;
-
-		.mask-content {
-			width: 100%;
-			min-height: 30vh;
-			max-height: 70vh;
-			background: #f3f3f3;
-			transform: translateY(100%);
-			transition: .3s;
-			overflow-y: scroll;
-		}
-
-		&.none {
-			display: none;
-		}
-
-		&.show {
-			background: rgba(0, 0, 0, .4);
-
-			.mask-content {
-				transform: translateY(0);
-			}
-		}
-	}
-
-	/* 优惠券列表 */
-	.coupon-item {
-		display: flex;
-		flex-direction: column;
-		margin: 20upx 24upx;
-		background: #fff;
-
-		.con {
-			display: flex;
-			align-items: center;
-			position: relative;
-			height: 120upx;
-			padding: 0 30upx;
-
-			&:after {
-				position: absolute;
-				left: 0;
-				bottom: 0;
-				content: '';
-				width: 100%;
-				height: 0;
-				border-bottom: 1px dashed #f3f3f3;
-				transform: scaleY(50%);
-			}
-		}
-
-		.left {
-			display: flex;
-			flex-direction: column;
-			justify-content: center;
-			flex: 1;
-			overflow: hidden;
-			height: 100upx;
-		}
-
-		.title {
-			font-size: 32upx;
-			color: $font-color-dark;
-			margin-bottom: 10upx;
-		}
-
-		.time {
-			font-size: 24upx;
-			color: $font-color-light;
-		}
-
-		.right {
-			display: flex;
-			flex-direction: column;
-			justify-content: center;
-			align-items: center;
-			font-size: 26upx;
-			color: $font-color-base;
-			height: 100upx;
-		}
-
-		.price {
-			font-size: 44upx;
-			color: $base-color;
-
-			&:before {
-				content: '￥';
-				font-size: 34upx;
-			}
-		}
-
-		.tips {
-			font-size: 24upx;
-			color: $font-color-light;
-			line-height: 60upx;
-			padding-left: 30upx;
-		}
-
-		.circle {
-			position: absolute;
-			left: -6upx;
-			bottom: -10upx;
-			z-index: 10;
-			width: 20upx;
-			height: 20upx;
-			background: #f3f3f3;
-			border-radius: 100px;
-
-			&.r {
-				left: auto;
-				right: -6upx;
-			}
-		}
-	}
-
-	.brand-info {
-		margin-top: 16upx;
-		background-color: #fff;
-		display: flex;
-		flex-direction: column;
-
-		.brand-box {
-			display: flex;
-			align-items: center;
-			padding: 30upx 50upx;
-
-			.image-wrapper {
-				width: 210upx;
-				height: 70upx;
-
-				image {
-					width: 100%;
-					height: 100%;
-				}
-			}
-
-			.title {
-				flex: 1;
-				display: flex;
-				flex-direction: column;
-				font-size: $font-lg+4upx;
-				margin-left: 30upx;
-				color: $font-color-dark;
-
-				text:last-child {
-					font-size: $font-sm;
-					color: $font-color-light;
-					margin-top: 8upx;
-
-					&.Skeleton {
-						width: 220upx;
-					}
-				}
-			}
-		}
-
-		.d-header {
-			display: flex;
-			justify-content: center;
-			align-items: center;
-			height: 80upx;
-			font-size: $font-base + 2upx;
-			color: $font-color-dark;
-			position: relative;
-		
-			text {
-				padding: 0 20upx;
-				background: #fff;
-				position: relative;
-				z-index: 1;
-			}
-		
-			&:after {
-				position: absolute;
-				left: 50%;
-				top: 50%;
-				transform: translateX(-50%);
-				width: 300upx;
-				height: 0;
-				content: '';
-				border-bottom: 1px solid #ccc;
-			}
-		}
-	}
+}
 </style>
+

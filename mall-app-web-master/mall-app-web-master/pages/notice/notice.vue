@@ -99,7 +99,7 @@
 		align-items: center;
 		height: 90upx;
 		font-size: 32upx;
-		color: #303133;
+		color: $font-color-dark;
 	}
 
 	.img-wrapper {

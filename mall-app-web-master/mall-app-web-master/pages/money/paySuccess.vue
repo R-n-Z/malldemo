@@ -59,7 +59,7 @@
 	}
 	.tit{
 		font-size: 38upx;
-		color: #303133;
+		color: $font-color-dark;
 	}
 	.btn-group{
 		padding-top: 100upx;
@@ -77,7 +77,7 @@
 		border-radius: 10upx;
 		&.hollow{
 			background: #fff;
-			color: #303133;
+			color: $font-color-dark;
 			border: 1px solid #ccc;
 		}
 	}

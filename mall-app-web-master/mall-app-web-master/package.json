@@ -1,0 +1,30 @@
+{
+  "name": "mall-app-web",
+  "version": "1.0.0",
+  "scripts": {
+    "dev:h5": "vue-cli-service serve --port 8060",
+    "build:h5": "vue-cli-service build"
+  },
+  "dependencies": {
+    "@dcloudio/uni-cli-i18n": "2.0.2-5000720260410001",
+    "@dcloudio/uni-h5": "2.0.2-5000720260410001",
+    "@dcloudio/uni-i18n": "2.0.2-5000720260410001",
+    "@dcloudio/uni-stat": "2.0.2-5000720260410001",
+    "@vue/cli-plugin-babel": "^4.5.19",
+    "regenerator-runtime": "^0.13.11",
+    "vue": "^2.6.14",
+    "vue-router": "^3.5.3",
+    "vuex": "^3.6.2"
+  },
+  "devDependencies": {
+    "@dcloudio/uni-cli-shared": "2.0.2-5000720260410001",
+    "@dcloudio/uni-migration": "2.0.2-5000720260410001",
+    "@dcloudio/uni-template-compiler": "2.0.2-5000720260410001",
+    "@dcloudio/vue-cli-plugin-uni": "2.0.2-5000720260410001",
+    "@dcloudio/webpack-uni-pages-loader": "2.0.2-5000720260410001",
+    "@vue/cli-service": "^4.5.19",
+    "sass": "^1.63.0",
+    "sass-loader": "^10.4.0",
+    "vue-template-compiler": "^2.6.14"
+  }
+}

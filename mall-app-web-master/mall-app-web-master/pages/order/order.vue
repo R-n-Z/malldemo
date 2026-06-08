@@ -18,7 +18,7 @@
 						<view class="i-top b-b">
 							<text class="time" @click="showOrderDetail(item.id)">{{item.createTime | formatDateTime}}</text>
 							<text class="state" :style="{color: '#fa436a'}">{{item.status | formatStatus}}</text>
-							<text v-if="item.status===3||item.status===4" class="del-btn yticon icon-iconfontshanchu1" @click="deleteOrder(item.id)"></text>
+							<text v-if="item.status===3||item.status===4||item.status===6" class="del-btn yticon icon-iconfontshanchu1" @click="deleteOrder(item.id)"></text>
 						</view>
 						<view class="goods-box-single" v-for="(orderItem, itemIndex) in item.orderItemList"
 						 :key="itemIndex">
@@ -109,7 +109,11 @@
 					},
 					{
 						state: 4,
-						text: '已取消'
+						text: '已关闭'
+					},
+					{
+						state: 6,
+						text: '已退货'
 					}
 				],
 			};
@@ -148,6 +152,9 @@
 						break;
 					case 4:
 						statusTip = '交易关闭';
+						break;
+					case 6:
+						statusTip = '已退货';
 						break;
 				}
 				return statusTip;
@@ -328,7 +335,7 @@
 		display: flex;
 		height: 40px;
 		padding: 0 5px;
-		background: #fff;
+		background: $card-bg;
 		box-shadow: 0 1px 5px rgba(0, 0, 0, .06);
 		position: relative;
 		z-index: 10;
@@ -368,7 +375,7 @@
 		display: flex;
 		flex-direction: column;
 		padding-left: 30upx;
-		background: #fff;
+		background: $card-bg;
 		margin-top: 16upx;
 
 		.i-top {
@@ -514,7 +521,7 @@
 			line-height: 60upx;
 			font-size: $font-sm + 2upx;
 			color: $font-color-dark;
-			background: #fff;
+			background: $card-bg;
 			border-radius: 100px;
 
 			&:after {
@@ -522,7 +529,7 @@
 			}
 
 			&.recom {
-				background: #fff9f9;
+				background: $card-bg;
 				color: $base-color;
 
 				&:after {

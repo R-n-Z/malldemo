@@ -220,198 +220,47 @@
 </script>
 
 <style lang='scss'>
-	.container {
-		padding-bottom: 134upx;
-
-		/* 空白页 */
-		.empty {
-			position: fixed;
-			left: 0;
-			top: 0;
-			width: 100%;
-			height: 100vh;
-			padding-bottom: 100upx;
-			display: flex;
-			justify-content: center;
-			flex-direction: column;
-			align-items: center;
-			background: #fff;
-
-			image {
-				width: 240upx;
-				height: 160upx;
-				margin-bottom: 30upx;
-			}
-
-			.empty-tips {
-				display: flex;
-				font-size: $font-sm+2upx;
-				color: $font-color-disabled;
-
-				.navigator {
-					color: $uni-color-primary;
-					margin-left: 16upx;
-				}
-			}
+// ============================================================
+// 购物车 — 现代极简暖木色系
+// ============================================================
+page { background: $page-color-base; }
+.container { padding-bottom: 134upx;
+	.empty { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; padding-bottom: 100upx; display: flex; justify-content: center; flex-direction: column; align-items: center; background: $card-bg;
+		image { width: 240upx; height: 160upx; margin-bottom: 30upx; }
+		.empty-tips { display: flex; font-size: 26upx; color: $font-color-disabled;
+			.navigator { color: $base-color-dark; margin-left: 16upx; font-weight: 600; }
 		}
 	}
+}
 
-	/* 购物车列表项 */
-	.cart-item {
-		display: flex;
-		position: relative;
-		padding: 30upx 40upx;
+.cart-item { display: flex; position: relative; padding: 30upx 40upx;
+	.image-wrapper { width: 230upx; height: 230upx; flex-shrink: 0; position: relative;
+		image { border-radius: 12upx; }
+	}
+	.checkbox { position: absolute; left: -16upx; top: -16upx; z-index: 8; font-size: 44upx; line-height: 1; padding: 4upx; color: $font-color-disabled; background: $card-bg; border-radius: 50%;
+		&.checked { color: $base-color-dark; }
+	}
+	.item-right { display: flex; flex-direction: column; flex: 1; overflow: hidden; position: relative; padding-left: 30upx;
+		.title { font-size: 30upx; font-weight: 600; color: $font-color-dark; line-height: 1.4; }
+		.attr { font-size: 24upx; color: $font-color-light; margin: 8upx 0; }
+		.price { font-size: 30upx; font-weight: 700; color: $base-color-dark; margin-top: 8upx; }
+	}
+	.del-btn { padding: 4upx 10upx; font-size: 34upx; height: 50upx; color: $font-color-disabled; }
+}
 
-		.image-wrapper {
-			width: 230upx;
-			height: 230upx;
-			flex-shrink: 0;
-			position: relative;
-
-			image {
-				border-radius: 8upx;
-			}
-		}
-
-		.checkbox {
-			position: absolute;
-			left: -16upx;
-			top: -16upx;
-			z-index: 8;
-			font-size: 44upx;
-			line-height: 1;
-			padding: 4upx;
-			color: $font-color-disabled;
-			background: #fff;
-			border-radius: 50px;
-		}
-
-		.item-right {
-			display: flex;
-			flex-direction: column;
-			flex: 1;
-			overflow: hidden;
-			position: relative;
-			padding-left: 30upx;
-
-			.title,
-			.price {
-				font-size: $font-base + 2upx;
-				color: $font-color-dark;
-				height: 40upx;
-				line-height: 40upx;
-			}
-
-			.attr {
-				font-size: $font-sm + 2upx;
-				color: $font-color-light;
-				height: 50upx;
-				line-height: 50upx;
-			}
-
-			.price {
-				height: 50upx;
-				line-height: 50upx;
-			}
-		}
-
-		.del-btn {
-			padding: 4upx 10upx;
-			font-size: 34upx;
-			height: 50upx;
-			color: $font-color-light;
+.action-section { position: fixed; left: 24upx; bottom: 24upx; z-index: 95; display: flex; align-items: center; width: 702upx; height: 100upx; padding: 0 30upx; background: rgba(250,247,243,.95); backdrop-filter: blur(10px); box-shadow: 0 4upx 24upx rgba(92,85,77,.12); border-radius: 50upx; border: 1px solid $border-color-dark;
+	.checkbox { display: flex; align-items: center; flex: 1;
+		image { width: 40upx; height: 40upx; margin-right: 16upx; }
+		.clear-btn { font-size: $font-sm; color: $font-color-light;
+			&.show { display: block; }
 		}
 	}
-
-	/* 底部栏 */
-	.action-section {
-		/* #ifdef H5 */
-		margin-bottom: 100upx;
-		/* #endif */
-		position: fixed;
-		left: 30upx;
-		bottom: 30upx;
-		z-index: 95;
-		display: flex;
-		align-items: center;
-		width: 690upx;
-		height: 100upx;
-		padding: 0 30upx;
-		background: rgba(255, 255, 255, .9);
-		box-shadow: 0 0 20upx 0 rgba(0, 0, 0, .5);
-		border-radius: 16upx;
-
-		.checkbox {
-			height: 52upx;
-			position: relative;
-
-			image {
-				width: 52upx;
-				height: 100%;
-				position: relative;
-				z-index: 5;
-			}
-		}
-
-		.clear-btn {
-			position: absolute;
-			left: 26upx;
-			top: 0;
-			z-index: 4;
-			width: 0;
-			height: 52upx;
-			line-height: 52upx;
-			padding-left: 38upx;
-			font-size: $font-base;
-			color: #fff;
-			background: $font-color-disabled;
-			border-radius: 0 50px 50px 0;
-			opacity: 0;
-			transition: .2s;
-
-			&.show {
-				opacity: 1;
-				width: 120upx;
-			}
-		}
-
-		.total-box {
-			flex: 1;
-			display: flex;
-			flex-direction: column;
-			text-align: right;
-			padding-right: 40upx;
-
-			.price {
-				font-size: $font-lg;
-				color: $font-color-dark;
-			}
-
-			.coupon {
-				font-size: $font-sm;
-				color: $font-color-light;
-
-				text {
-					color: $font-color-dark;
-				}
-			}
-		}
-
-		.confirm-btn {
-			padding: 0 38upx;
-			margin: 0;
-			border-radius: 100px;
-			height: 76upx;
-			line-height: 76upx;
-			font-size: $font-base + 2upx;
-			background: $uni-color-primary;
-			box-shadow: 1px 2px 5px rgba(217, 60, 93, 0.72)
+	.total-box { display: flex; align-items: baseline; margin-right: 20upx;
+		.price { font-size: 36upx; font-weight: 700; color: $base-color-dark;
+			&:before { content: '合计 '; font-size: $font-sm; color: $font-color-light; font-weight: 400; }
 		}
 	}
-
-	/* 复选框选中状态 */
-	.action-section .checkbox.checked,
-	.cart-item .checkbox.checked {
-		color: $uni-color-primary;
-	}
+	.confirm-btn { width: 180upx; height: 72upx; line-height: 72upx; border-radius: 36upx; font-size: 28upx; font-weight: 600; background: linear-gradient(135deg, #C4A882 0%, #A88D6A 100%); box-shadow: 0 4upx 16upx rgba(196,168,130,.4); color: #fff; }
+}
 </style>
+

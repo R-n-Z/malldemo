@@ -35,59 +35,74 @@ public class ExactMatchTools {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    /** 精确匹配词 → 规则信息 */
-    private final Map<String, JsonNode> exactIndex = new HashMap<>();
+    /** 精确匹配词 → 规则信息（非 final — 支持热重载原子替换） */
+    private Map<String, JsonNode> exactIndex = new HashMap<>();
     /** 同义词 → 原始关键词 */
-    private final Map<String, String> synonymMap = new HashMap<>();
+    private Map<String, String> synonymMap = new HashMap<>();
     /** 短词列表（用于编辑距离） */
-    private final List<String> shortKeywords = new ArrayList<>();
+    private List<String> shortKeywords = new ArrayList<>();
 
     @PostConstruct
     public void init() {
+        reload();
+    }
+
+    /** 热重载 — 从 rules.json 重建全部索引（<1ms, 原子替换, 不阻塞查询） */
+    public synchronized void reload() {
+        Map<String, JsonNode> newExact = new HashMap<>();
+        Map<String, String> newSynonym = new HashMap<>();
+        List<String> newShort = new ArrayList<>();
         try {
             ClassPathResource resource = new ClassPathResource("audit/rules.json");
             String content = resource.getContentAsString(StandardCharsets.UTF_8);
             JsonNode root = objectMapper.readTree(content);
 
-            // 索引 escalationKeywords
             for (JsonNode kw : root.get("escalationKeywords")) {
                 String word = kw.get("keyword").asText().toLowerCase();
-                exactIndex.put(word, kw);
-                if (word.length() <= maxKeywordLength) shortKeywords.add(word);
-                indexSynonyms(kw, word);
+                newExact.put(word, kw);
+                if (word.length() <= maxKeywordLength) newShort.add(word);
+                indexNodeSynonyms(kw, word, newSynonym);
             }
-            // 索引 strictRejectRules.productKeywords
             for (JsonNode rule : root.get("strictRejectRules")) {
                 for (JsonNode kw : rule.get("productKeywords")) {
                     String word = kw.asText().toLowerCase();
-                    exactIndex.put(word, rule);
-                    if (word.length() <= maxKeywordLength) shortKeywords.add(word);
-                    indexSynonyms(kw, word);
+                    newExact.put(word, rule);
+                    if (word.length() <= maxKeywordLength) newShort.add(word);
+                    indexNodeSynonyms(kw, word, newSynonym);
                 }
             }
-            // 索引 autoApproveRules.allowedReasons（使长词拼写错误可被L3捕获）
             for (JsonNode rule : root.get("autoApproveRules")) {
                 for (JsonNode kw : rule.get("allowedReasons")) {
                     String word = kw.asText().toLowerCase();
-                    exactIndex.put(word, rule);
-                    if (word.length() <= maxKeywordLength) shortKeywords.add(word);
-                    indexSynonyms(kw, word);
+                    newExact.put(word, rule);
+                    if (word.length() <= maxKeywordLength) newShort.add(word);
+                    indexNodeSynonyms(kw, word, newSynonym);
                 }
             }
-            logger.info("精确匹配索引构建完成: exact={}, synonyms={}, short={}",
+
+            // 原子替换
+            this.exactIndex = newExact;
+            this.synonymMap = newSynonym;
+            this.shortKeywords = newShort;
+
+            logger.info("精确匹配索引热重载完成: exact={}, synonyms={}, short={}",
                     exactIndex.size(), synonymMap.size(), shortKeywords.size());
         } catch (Exception e) {
-            logger.error("精确匹配索引构建失败", e);
+            logger.error("精确匹配索引重载失败", e);
         }
     }
 
-    private void indexSynonyms(JsonNode node, String keyword) {
+    private void indexNodeSynonyms(JsonNode node, String keyword, Map<String, String> targetMap) {
         if (node.isObject() && node.has("synonyms")) {
             for (JsonNode syn : node.get("synonyms")) {
-                synonymMap.putIfAbsent(syn.asText().toLowerCase(), keyword);
+                targetMap.putIfAbsent(syn.asText().toLowerCase(), keyword);
             }
         }
     }
+
+    /** 索引大小（供热重载端点返回） */
+    public int getExactIndexSize() { return exactIndex.size(); }
+    public int getSynonymMapSize() { return synonymMap.size(); }
 
     @Tool(name = TOOL_EXACT_MATCH_KEYWORDS,
           description = "精确匹配规则关键词（含同义词扩展和错别字模糊匹配）。输入一段文本，返回命中的规则关键词及其匹配方式")

@@ -34,10 +34,19 @@
           <el-input-number v-model="quantity" :min="1" :max="99" size="small" style="width:120px" />
           <el-button type="danger" plain @click="addToCart">加入购物车</el-button>
           <el-button type="danger" @click="buyNow">立即购买</el-button>
+          <el-button icon="el-icon-service" circle @click="openChat" class="chat-entry-btn" title="咨询客服"></el-button>
         </div>
       </div>
     </div>
     <el-empty v-else description="商品不存在" />
+
+    <!-- 客服聊天（始终挂载，产品按钮通过 ref 触发） -->
+    <ChatWidget
+      ref="chatWidget"
+      :productId="product.id"
+      :productName="product.name"
+      :productPic="product.pic"
+    />
   </div>
 </template>
 
@@ -45,11 +54,16 @@
 import { getProductDetail } from '@/api/product'
 import { mapActions } from 'vuex'
 import request from '@/api/request'
+import ChatWidget from '@/components/ChatWidget'
 
 export default {
   name: 'ProductDetail',
+  components: { ChatWidget },
   data() {
-    return { product: {}, pics: [], currentPic: '', quantity: 1, loading: false }
+    return {
+      product: {}, pics: [], currentPic: '', quantity: 1, loading: false,
+      skuStockList: []
+    }
   },
   mounted() { this.fetchDetail() },
   methods: {
@@ -60,44 +74,63 @@ export default {
         const id = this.$route.params.id
         const res = await getProductDetail(id)
         this.product = (res.data && res.data.product) || {}
+        this.skuStockList = (res.data && res.data.skuStockList) || []
         this.pics = this.product.albumPics ? this.product.albumPics.split(',') : []
         this.currentPic = this.pics[0] || this.product.pic || ''
       } catch (e) { console.warn('加载商品详情失败', e) }
       this.loading = false
     },
+    /** 获取当前选中（或首个可用）SKU */
+    getActiveSku() {
+      if (this.skuStockList.length > 0) return this.skuStockList[0]
+      return null
+    },
     addToCart() {
       if (!this.product.id) return
-      this.addItem({ productId: this.product.id, skuId: null, quantity: this.quantity })
+      const sku = this.getActiveSku()
+      this.addItem({ productId: this.product.id, skuId: sku ? sku.id : null, quantity: this.quantity })
       this.$message.success('已加入购物车')
     },
     async buyNow() {
       if (!this.product.id) return
       try {
-        // 1. 先加入购物车（让后端填充商品详情和 SKU）
-        await this.$store.dispatch('cart/addItem', { productId: this.product.id, skuId: null, quantity: this.quantity })
-        // 2. 获取刚加入的购物车项
-        var token = this.$store.state.user.token
+        const token = this.$store.state.user.token
         if (!token) {
           this.$message.warning('请先登录')
           this.$router.push('/login')
           return
         }
-        // 2. 获取购物车列表拿到新加入的 cartId
-        var cartRes = await request.get('/cart/list')
-        var items = cartRes.data || []
+        // 1. 获取默认收货地址
+        const addrRes = await request.get('/member/address/list')
+        const addresses = (addrRes.data) || []
+        const defaultAddr = addresses.find(a => a.defaultStatus === 1) || addresses[0]
+        if (!defaultAddr) {
+          this.$message.warning('请先在个人中心添加收货地址')
+          return
+        }
+        // 2. 加入购物车（附带 SKU）
+        const sku = this.getActiveSku()
+        await request.post('/cart/add', {
+          productId: this.product.id,
+          productSkuId: sku ? sku.id : null,
+          quantity: this.quantity
+        })
+        // 3. 获取购物车列表，取最新加入的一项
+        const cartRes = await request.get('/cart/list')
+        const items = cartRes.data || []
         if (items.length === 0) {
           this.$message.error('加购失败，请重试')
           return
         }
-        var cartId = items[items.length - 1].id
-        // 3. 直接生成订单
-        var orderRes = await request.post('/order/generateOrder', {
-          memberReceiveAddressId: 1,
+        const cartId = items[items.length - 1].id
+        // 4. 直接生成订单
+        const orderRes = await request.post('/order/generateOrder', {
+          memberReceiveAddressId: defaultAddr.id,
           payType: 1,
           cartIds: [cartId],
           useIntegration: 0
         })
-        var orderId = orderRes.data && orderRes.data.order && orderRes.data.order.id
+        const orderId = orderRes.data && orderRes.data.order && orderRes.data.order.id
         if (orderId) {
           this.$router.push('/pay/' + orderId)
         } else {
@@ -110,6 +143,17 @@ export default {
         else if (e.message) msg = e.message
         this.$message.error(msg)
         if (e.response && e.response.status === 401) this.$router.push('/login')
+      }
+    },
+    openChat() {
+      if (!this.$store.state.user.token) {
+        this.$message.warning('请先登录')
+        this.$router.push('/login')
+        return
+      }
+      const widget = this.$refs.chatWidget
+      if (widget && widget.toggleChat) {
+        widget.toggleChat()
       }
     }
   }
@@ -132,4 +176,5 @@ export default {
 .price-value { font-size: 28px; color: #F56C6C; font-weight: 700; }
 .product-meta { display: flex; gap: 20px; margin-bottom: 20px; color: #606266; font-size: 13px; }
 .product-actions { display: flex; gap: 12px; align-items: center; }
+.chat-entry-btn { width: 36px; height: 36px; padding: 0; font-size: 18px; color: #409EFF; border-color: #409EFF; }
 </style>

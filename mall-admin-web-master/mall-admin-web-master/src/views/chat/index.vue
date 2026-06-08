@@ -55,6 +55,7 @@
 
 <script>
 import { getChatSessions, getChatMessages, sendChatMessage, takeChatSession, closeChatSession, recallChatMessage } from '@/api/chat'
+import { subscribe } from '@/utils/stomp'
 
 export default {
   data() {
@@ -63,20 +64,44 @@ export default {
       currentSession: null,
       messages: [],
       inputText: '',
-      pollTimer: null
+      wsNewSessionSub: null,
+      wsChatSub: null
     }
   },
   mounted() {
     this.loadSessions()
-    this.pollTimer = setInterval(() => {
-      this.loadSessions()
-      if (this.currentSession) this.loadMessages()
-    }, 3000)
+    // 订阅新会话通知（WebSocket 实时推送）
+    subscribe('/topic/chat/newSession', this.onNewSession).then(function (sub) {
+      this.wsNewSessionSub = sub
+    }.bind(this)).catch(function () {})
   },
   beforeDestroy() {
-    if (this.pollTimer) clearInterval(this.pollTimer)
+    this.unsubscribeAll()
   },
   methods: {
+    unsubscribeAll() {
+      if (this.wsNewSessionSub) { this.wsNewSessionSub.unsubscribe(); this.wsNewSessionSub = null }
+      if (this.wsChatSub) { this.wsChatSub.unsubscribe(); this.wsChatSub = null }
+    },
+    onNewSession(session) {
+      // 新会话实时加入列表（去重）
+      var exists = this.sessions.some(function (s) { return s.id === session.id })
+      if (!exists) {
+        this.sessions.unshift(session)
+      }
+    },
+    onChatMessage(msg) {
+      // 实时接收当前会话的新消息
+      if (!msg || !msg.id) return
+      var exists = this.messages.some(function (m) { return m.id === msg.id })
+      if (!exists) {
+        this.messages.push(msg)
+        this.$nextTick(function () {
+          var box = this.$refs.msgBox
+          if (box) box.scrollTop = box.scrollHeight
+        }.bind(this))
+      }
+    },
     async loadSessions() {
       try {
         const res = await getChatSessions()
@@ -85,6 +110,12 @@ export default {
     },
     async openSession(s) {
       this.currentSession = s
+      // 订阅该会话的 WebSocket 消息
+      if (this.wsChatSub) { this.wsChatSub.unsubscribe(); this.wsChatSub = null }
+      var self = this
+      subscribe('/topic/chat/' + s.id, this.onChatMessage).then(function (sub) {
+        self.wsChatSub = sub
+      }).catch(function () {})
       await this.loadMessages()
     },
     async loadMessages() {
@@ -101,12 +132,12 @@ export default {
       } catch (e) {}
     },
     async sendMsg() {
-      const text = this.inputText.trim()
+      var text = this.inputText.trim()
       if (!text || !this.currentSession) return
       try {
         await sendChatMessage({ sessionId: this.currentSession.id, content: text })
         this.inputText = ''
-        await this.loadMessages()
+        // WebSocket 订阅会自动推送新消息，不再手动拉取
       } catch (e) {
         this.$message.error('发送失败')
       }
@@ -122,6 +153,7 @@ export default {
       try {
         await closeChatSession(this.currentSession.id)
         this.$message.success('会话已关闭')
+        if (this.wsChatSub) { this.wsChatSub.unsubscribe(); this.wsChatSub = null }
         this.currentSession = null
         this.messages = []
         await this.loadSessions()

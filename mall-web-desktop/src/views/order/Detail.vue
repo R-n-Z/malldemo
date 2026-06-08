@@ -59,10 +59,10 @@ export default {
       this.loading = false
     },
     statusText(s) {
-      return { 0: '待付款', 1: '待发货', 2: '已发货', 3: '已完成', 4: '已关闭' }[s] || '未知'
+      return { 0: '待付款', 1: '待发货', 2: '已发货', 3: '已完成', 4: '已关闭', 5: '无效订单', 6: '已退货' }[s] || '未知'
     },
     statusType(s) {
-      return { 0: 'warning', 1: '', 2: 'success', 3: 'info', 4: 'info' }[s] || 'info'
+      return { 0: 'warning', 1: '', 2: 'success', 3: 'info', 4: 'info', 5: 'info', 6: 'success' }[s] || 'info'
     }
   }
 }

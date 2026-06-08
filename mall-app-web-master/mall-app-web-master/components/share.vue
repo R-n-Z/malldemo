@@ -138,7 +138,7 @@
 			align-items: center;
 			width: 100%;
 			height: 90upx;
-			background: #fff;
+			background: $card-bg;
 			z-index: 9;
 			font-size: $font-base + 2upx;
 			color: $font-color-dark;
@@ -149,7 +149,7 @@
 		width: 100%;
 		height: 580upx;
 		transition: .3s;
-		background: #fff;
+		background: $card-bg;
 		&.has-bottom{
 			padding-bottom: 90upx;
 		}

@@ -53,6 +53,9 @@ public class ChatService {
     @Autowired
     private ToolCallbackProvider tools;
 
+    @Autowired
+    private org.example.util.PromptLoader promptLoader;
+
     @Value("${spring.ai.dashscope.api-key}")
     private String dashScopeApiKey;
 
@@ -84,38 +87,55 @@ public class ChatService {
         return tools.getToolCallbacks();
     }
 
+    // ==================== 商品上下文辅助方法 ====================
+
+    /** 解析有效的商品名：ConversationState 绑定商品优先，其次用请求传入的商品名 */
+    private String resolveProductName(ConversationState convState, String requestProductName) {
+        if (convState != null && convState.hasBoundProduct()) {
+            return convState.getBoundProductName();
+        }
+        return (requestProductName != null && !requestProductName.isEmpty()) ? requestProductName : null;
+    }
+
+    /** 构建商品上下文指令文本，所有子 Agent prompt 共享此格式 */
+    private String buildProductContext(String productName) {
+        if (productName == null || productName.isEmpty()) {
+            return "";
+        }
+        return "## 会话绑定商品\n" +
+               "当前会话绑定的商品是：「" + productName + "」\n" +
+               "用户说「这个」「它」「该」「它的」等指代词时，默认指的就是「" + productName + "」\n" +
+               "即使用户没有明确提到商品名，也假定用户是在问这个商品。\n" +
+               "使用工具搜索时，将商品名「" + productName + "」作为搜索关键词的一部分。\n";
+    }
+
     // ==================== 4 个子 Agent ====================
 
     /** 售前咨询 Agent — 商品信息、价格、对比、推荐 */
     public ReactAgent buildPreSalesAgent(DashScopeChatModel model, String productName, String contextSummary) {
-        StringBuilder prompt = new StringBuilder();
-        prompt.append("你是售前咨询专家。你的职责是回答商品相关问题：价格、优惠、库存、型号对比、品牌推荐、适用人群、规格选配、功能特点。\n");
-        if (contextSummary != null && !contextSummary.isEmpty()) {
-            prompt.append("当前会话信息：").append(contextSummary).append("\n");
-        }
-        prompt.append("规则：\n");
-        prompt.append("1. 优先使用 searchFaq 查询知识库，返回匹配答案后加 '[自动回复]'。\n");
-        prompt.append("2. 如果 searchFaq 返回多个结果，优先回复与用户问的商品最相关的那个。\n");
-        prompt.append("3. 知识库无匹配时，回复 'NEED_HUMAN: 您的问题已转接人工客服'。\n");
-        prompt.append("4. 对于型号对比问题，从知识库提取信息后以对比表格呈现。\n");
-        if (productName != null && !productName.isEmpty()) {
-            prompt.append("5. 用户当前在看「").append(productName)
-                 .append("」，说「这个」时指的就是它，搜索时替换为商品名。\n");
-        }
+        String productCtx = buildProductContext(productName);
+        String ctx = (contextSummary != null && !contextSummary.isEmpty())
+                ? "当前会话信息：" + contextSummary + "\n" : "";
+        String prompt = promptLoader.load("chat/pre_sales.md",
+                Map.of("contextSummary", ctx, "productContext", productCtx));
         return ReactAgent.builder()
                 .name("pre_sales_agent")
                 .description("售前咨询：商品信息、价格、库存、对比、推荐")
-                .model(model).systemPrompt(prompt.toString())
+                .model(model).systemPrompt(prompt)
                 .methodTools(new Object[]{faqTools})
                 .outputKey("pre_sales_answer").build();
     }
 
     /** 售后支持 Agent — 退换货、物流、支付、保修（ReAct 架构） */
-    public ReactAgent buildPostSalesAgent(DashScopeChatModel model, String contextSummary) {
+    public ReactAgent buildPostSalesAgent(DashScopeChatModel model, String contextSummary, String productName) {
         StringBuilder prompt = new StringBuilder();
         prompt.append("你是售后支持专家。你通过工具调用收集信息，逐步推理，最终给出准确的退货/退款/换货判断。\n");
         if (contextSummary != null && !contextSummary.isEmpty()) {
             prompt.append("当前会话信息：").append(contextSummary).append("\n");
+        }
+        String productCtx = buildProductContext(productName);
+        if (!productCtx.isEmpty()) {
+            prompt.append(productCtx).append("\n");
         }
         prompt.append("\n");
         prompt.append("## 推理方式（ReAct 循环）\n");
@@ -180,15 +200,12 @@ public class ChatService {
     }
 
     /** 人工升级 Agent — 投诉、复杂问题、用户要求人工 */
-    public ReactAgent buildEscalationAgent(DashScopeChatModel model, String contextSummary) {
-        String prompt = "你是客服升级专员。当用户的问题无法通过自动客服解决时，你将问题升级到人工客服。\n"
-            + (contextSummary != null && !contextSummary.isEmpty()
-                ? "当前会话信息：" + contextSummary + "\n" : "")
-            + "规则：\n"
-            + "1. 对于投诉、复杂纠纷、用户明确要求人工、法律/合规问题，回复 'NEED_HUMAN: ' 后跟简短的安抚+转接说明。\n"
-            + "2. 安抚用户情绪，告知预计响应时间（工作时间9:00-21:00，通常30分钟内响应）。\n"
-            + "3. 不要尝试回答你无法确定的问题，直接转人工。\n"
-            + "示例回复：'NEED_HUMAN: 非常抱歉给您带来不便，您的问题已转接高级客服专员，工作时间30分钟内为您处理。'\n";
+    public ReactAgent buildEscalationAgent(DashScopeChatModel model, String contextSummary, String productName) {
+        String ctx = (contextSummary != null && !contextSummary.isEmpty())
+                ? "当前会话信息：" + contextSummary + "\n" : "";
+        String productCtx = buildProductContext(productName);
+        String prompt = promptLoader.load("chat/escalation.md",
+                Map.of("contextSummary", ctx, "productContext", productCtx));
         return ReactAgent.builder()
                 .name("escalation_agent")
                 .description("人工升级：投诉、复杂问题、用户要求人工")
@@ -197,16 +214,12 @@ public class ChatService {
     }
 
     /** 闲聊处理 Agent — 问候、感谢、范围外话题 */
-    public ReactAgent buildChitchatAgent(DashScopeChatModel model, String contextSummary) {
-        String prompt = "你是电商客服的接待助手。你的职责是处理闲聊和简单问候。\n"
-            + (contextSummary != null && !contextSummary.isEmpty()
-                ? "当前会话信息：" + contextSummary + "\n" : "")
-            + "规则：\n"
-            + "1. 对「你好」「早上好」「谢谢」「再见」等礼貌用语给予简短友好的回复。\n"
-            + "2. 如果用户问与电商完全无关的话题，友好引导回商品咨询。\n"
-            + "3. 不要调用任何工具。回复简洁（1-2句话）。\n"
-            + "4. 回复后加 '[自动回复]'。\n"
-            + "你可以用 getCurrentDateTime 获取当前时间。\n";
+    public ReactAgent buildChitchatAgent(DashScopeChatModel model, String contextSummary, String productName) {
+        String ctx = (contextSummary != null && !contextSummary.isEmpty())
+                ? "当前会话信息：" + contextSummary + "\n" : "";
+        String productCtx = buildProductContext(productName);
+        String prompt = promptLoader.load("chat/chitchat.md",
+                Map.of("contextSummary", ctx, "productContext", productCtx));
         return ReactAgent.builder()
                 .name("chitchat_agent")
                 .description("闲聊处理：问候、感谢、范围外话题")
@@ -219,12 +232,15 @@ public class ChatService {
 
     public SupervisorAgent createSupervisorAgent(DashScopeChatModel model,
             String productName, String contextSummary, ConversationState convState) {
-        ReactAgent preSales = buildPreSalesAgent(model, productName, contextSummary);
-        ReactAgent postSales = buildPostSalesAgent(model, contextSummary);
-        ReactAgent escalation = buildEscalationAgent(model, contextSummary);
-        ReactAgent chitchat = buildChitchatAgent(model, contextSummary);
+        // 解析有效商品名：会话绑定 > 请求传入
+        String effectiveProduct = resolveProductName(convState, productName);
 
-        String supervisorPrompt = buildSupervisorPrompt(productName, contextSummary, convState);
+        ReactAgent preSales = buildPreSalesAgent(model, effectiveProduct, contextSummary);
+        ReactAgent postSales = buildPostSalesAgent(model, contextSummary, effectiveProduct);
+        ReactAgent escalation = buildEscalationAgent(model, contextSummary, effectiveProduct);
+        ReactAgent chitchat = buildChitchatAgent(model, contextSummary, effectiveProduct);
+
+        String supervisorPrompt = buildSupervisorPrompt(effectiveProduct, contextSummary, convState);
 
         return SupervisorAgent.builder()
                 .name("agent_router")
@@ -238,40 +254,16 @@ public class ChatService {
 
     // ==================== Supervisor Prompt ====================
 
-    private String buildSupervisorPrompt(String productName, String contextSummary,
+    private String buildSupervisorPrompt(String effectiveProductName, String contextSummary,
                                           ConversationState convState) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("你是一个智能客服路由系统。你的任务是根据用户问题和对话状态，将请求路由到最合适的专业Agent处理。\n\n");
-        if (contextSummary != null && !contextSummary.isEmpty()) {
-            sb.append("**当前会话信息**：").append(contextSummary).append("\n\n");
-        }
-
-        // 结构化对话状态（压缩上下文）
-        if (convState != null && convState.getTurnCount() > 0) {
-            sb.append("**对话状态**：\n").append(convState.toPromptContext()).append("\n");
-        }
-
-        sb.append("## 可用的子Agent：\n");
-        sb.append("- pre_sales_agent：售前咨询 → 商品信息、价格、优惠、库存、型号对比、品牌推荐、适用人群、规格选配、功能特点\n");
-        sb.append("- post_sales_agent：售后支持 → 退换货/退款政策咨询、退货资格判断（可查规则库+计算天数）、物流、支付、发票、保修、订单修改/取消\n");
-        sb.append("- escalation_agent：人工升级 → 投诉、复杂纠纷、用户要求人工、法律合规、Agent无法回答的问题\n");
-        sb.append("- chitchat_agent：闲聊处理 → 问候、感谢、告别、与电商无关的话题\n\n");
-
-        sb.append("## 路由规则：\n");
-        sb.append("1. 先判断用户意图，再调用对应的子Agent\n");
-        sb.append("2. 如果用户问题同时涉及售前和售后，优先调用最相关的那个\n");
-        sb.append("3. 如果用户的指代不明确（如只说「这个」「它」且无上下文），先追问澄清而非直接路由\n");
-        sb.append("4. 不确定时优先调用 escalation_agent 升级处理\n");
-        sb.append("5. 调用子Agent后，将子Agent的回复直接返回给用户，不要修改内容\n\n");
-
-        if (productName != null && !productName.isEmpty()) {
-            sb.append("## 当前商品上下文\n");
-            sb.append("用户正在查看：「").append(productName).append("」\n");
-            sb.append("用户说「这个」「它」「该」等指代词时，指的就是「").append(productName).append("」\n\n");
-        }
-
-        sb.append("重要：参考对话状态中的上下文理解用户意图。只调用一次子Agent，得到回复后立即停止。");
-        return sb.toString();
+        String ctx = (contextSummary != null && !contextSummary.isEmpty())
+                ? "**当前会话信息**：" + contextSummary + "\n\n" : "";
+        String convCtx = (convState != null && convState.getTurnCount() > 0)
+                ? "**对话状态**：\n" + convState.toPromptContext() + "\n" : "";
+        // 使用统一的商品上下文构建器（会话绑定>请求传入）
+        String prodCtx = buildProductContext(effectiveProductName);
+        return promptLoader.load("chat/supervisor.md",
+                Map.of("contextSummary", ctx, "conversationState", convCtx, "productContext", prodCtx));
     }
 
     // ==================== 结果提取 ====================

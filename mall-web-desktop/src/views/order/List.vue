@@ -2,7 +2,7 @@
   <div class="order-page">
     <h2>我的订单</h2>
     <el-tabs v-model="activeStatus" @tab-click="fetchOrders">
-      <el-tab-pane label="全部" name="" />
+      <el-tab-pane label="全部" name="-1" />
       <el-tab-pane label="待付款" name="0" />
       <el-tab-pane label="待发货" name="1" />
       <el-tab-pane label="已发货" name="2" />
@@ -49,6 +49,7 @@
         <div class="order-actions">
           <el-button size="small" plain @click="$router.push(`/order/${order.id}`)">查看详情</el-button>
           <el-button v-if="order.status === 0" type="primary" size="small" @click="$router.push(`/pay/${order.id}`)">去付款</el-button>
+          <el-button v-if="order.status === 2" type="success" size="small" @click="doConfirmReceive(order)">确认收货</el-button>
           <el-button v-if="order.status >= 1 && order.status <= 3" type="warning" size="small" plain @click="$router.push(`/order/return/${order.id}`)">申请退货</el-button>
         </div>
       </div>
@@ -63,15 +64,15 @@
 </template>
 
 <script>
-import { getOrderList } from '@/api/order'
+import { getOrderList, confirmReceiveOrder } from '@/api/order'
 
-var STATUS_MAP = { 0: '待付款', 1: '待发货', 2: '已发货', 3: '已完成', 4: '退货中', 5: '已关闭' }
-var TYPE_MAP = { 0: 'warning', 1: '', 2: 'success', 3: 'info', 4: 'warning', 5: 'info' }
+var STATUS_MAP = { 0: '待付款', 1: '待发货', 2: '已发货', 3: '已完成', 4: '已关闭', 5: '无效订单', 6: '已退货' }
+var TYPE_MAP = { 0: 'warning', 1: '', 2: 'success', 3: 'info', 4: 'warning', 5: 'info', 6: 'success' }
 
 export default {
   name: 'OrderList',
   data() {
-    return { orders: [], total: 0, pageNum: 1, activeStatus: '', loading: false }
+    return { orders: [], total: 0, pageNum: 1, activeStatus: '-1', loading: false }
   },
   mounted() { this.fetchOrders() },
   filters: {
@@ -86,14 +87,21 @@ export default {
     async fetchOrders() {
       this.loading = true
       try {
-        var params = { pageNum: this.pageNum, pageSize: 10 }
-        if (this.activeStatus !== '') params.status = this.activeStatus
+        var params = { pageNum: this.pageNum, pageSize: 10, status: this.activeStatus }
         var res = await getOrderList(params)
         var d = res.data || {}
         this.orders = d.list || []
         this.total = d.total || 0
       } catch (e) { console.warn('加载订单失败', e) }
       this.loading = false
+    },
+    async doConfirmReceive(order) {
+      try {
+        await this.$confirm('确认已收到该订单的商品？', '确认收货', { type: 'success' })
+        await confirmReceiveOrder(order.id)
+        this.$message.success('确认收货成功')
+        this.fetchOrders()
+      } catch (e) { if (e !== 'cancel') console.warn('确认收货失败', e) }
     },
     statusText: function(s) { return STATUS_MAP[s] || '未知' },
     statusType: function(s) { return TYPE_MAP[s] || 'info' }

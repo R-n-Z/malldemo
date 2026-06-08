@@ -24,7 +24,7 @@ export default {
           commit('SET_ITEMS', [])
           return
         }
-        // 并行获取每个商品的详情
+        // 并行获取每个商品的详情，优先使用购物车已有的价格/名称/图片
         var detailPromises = cartItems.map(function(item) {
           return getProductDetail(item.productId).then(function(res) {
             var product = (res.data && res.data.product) || {}
@@ -32,9 +32,9 @@ export default {
               id: item.id,
               productId: item.productId,
               quantity: item.quantity,
-              name: product.name || '',
-              price: product.price || 0,
-              pic: product.pic || '',
+              name: item.productName || product.name || '',
+              price: item.price || product.price || 0,
+              pic: item.productPic || product.pic || '',
               subTitle: product.subTitle || ''
             }
           }).catch(function() {
@@ -42,9 +42,9 @@ export default {
               id: item.id,
               productId: item.productId,
               quantity: item.quantity,
-              name: '商品#' + item.productId,
-              price: 0,
-              pic: ''
+              name: item.productName || '商品#' + item.productId,
+              price: item.price || 0,
+              pic: item.productPic || ''
             }
           })
         })

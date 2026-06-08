@@ -15,7 +15,7 @@
 		
 		<view class="list-cell m-t">
 			<text class="cell-tit">消息推送</text>
-			<switch checked color="#fa436a" @change="switchChange" />
+			<switch checked color="#C4A882" @change="switchChange" />
 		</view>
 		<view class="list-cell m-t b-b" @click="navTo('清除缓存')" hover-class="cell-hover" :hover-stay-time="50">
 			<text class="cell-tit">清除缓存</text>
@@ -94,12 +94,12 @@
 		padding: 20upx $page-row-spacing;
 		line-height:60upx;
 		position:relative;
-		background: #fff;
+		background: $card-bg;
 		justify-content: center;
 		&.log-out-btn{
 			margin-top: 40upx;
 			.cell-tit{
-				color: $uni-color-primary;
+				color: $base-color-dark;
 				text-align: center;
 				margin-right: 0;
 			}

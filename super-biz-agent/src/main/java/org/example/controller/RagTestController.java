@@ -4,6 +4,7 @@ import org.example.agent.tool.FaqTools;
 import org.example.agent.tool.audit.ExactMatchTools;
 import org.example.agent.tool.audit.HybridSearchTools;
 import org.example.service.ReturnRuleAgentService;
+import org.example.util.PromptLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,6 +33,9 @@ public class RagTestController {
 
     @Autowired
     private ReturnRuleAgentService returnRuleAgentService;
+
+    @Autowired
+    private PromptLoader promptLoader;
 
     /** FAQ 向量检索 */
     @PostMapping("/faq/search")
@@ -84,6 +88,22 @@ public class RagTestController {
         String result = returnRuleAgentService.analyzeReturnText(text);
         log.info("[RAG-Latency] 语义分析: {}ms text={}", System.currentTimeMillis() - t0, text);
         return result;
+    }
+
+    /** 热重载精确路索引（改 rules.json 后调，<1ms, 零阻塞） */
+    @PostMapping("/reload-rules")
+    public Map<String, Object> reloadRules() {
+        exactMatchTools.reload();
+        promptLoader.clearCache();  // prompt 可能引用了旧规则名
+        return Map.of("status", "ok", "exact", exactMatchTools.getExactIndexSize(),
+                "synonyms", exactMatchTools.getSynonymMapSize());
+    }
+
+    /** 清除 prompt 缓存（改 .md 文件后调，下次请求自动加载新版本） */
+    @PostMapping("/reload-prompts")
+    public Map<String, Object> reloadPrompts() {
+        promptLoader.clearCache();
+        return Map.of("status", "ok");
     }
 
     /** 健康检查 */

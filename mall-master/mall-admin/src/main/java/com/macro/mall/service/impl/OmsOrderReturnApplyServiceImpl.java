@@ -66,7 +66,7 @@ public class OmsOrderReturnApplyServiceImpl implements OmsOrderReturnApplyServic
                 orderMapper.updateByPrimaryKeySelective(order);
             }
         }else if(status.equals(2)){
-            //完成退货 → 订单状态改为已关闭(status=5)
+            //完成退货 → 订单状态改为已退货(status=6)
             returnApply.setId(id);
             returnApply.setStatus(2);
             returnApply.setReceiveTime(new Date());
@@ -75,7 +75,7 @@ public class OmsOrderReturnApplyServiceImpl implements OmsOrderReturnApplyServic
             if (orderId != null) {
                 OmsOrder order = new OmsOrder();
                 order.setId(orderId);
-                order.setStatus(5); // 已关闭（退货完成）
+                order.setStatus(6); // 已退货
                 order.setModifyTime(new Date());
                 orderMapper.updateByPrimaryKeySelective(order);
             }
