@@ -37,15 +37,29 @@
         <el-form :model="form" label-width="100px" ref="returnForm" class="return-form">
           <el-form-item label="退货原因" required>
             <el-select v-model="form.reason" placeholder="请选择退货原因">
-              <el-option label="不想要了" value="不想要了" />
-              <el-option label="质量问题" value="质量问题" />
-              <el-option label="与描述不符" value="与描述不符" />
-              <el-option label="物流损坏" value="物流损坏" />
-              <el-option label="其他" value="其他" />
+              <el-option-group label="无理由退货">
+                <el-option label="7天无理由退换货" value="7天无理由退换货" />
+                <el-option label="买错了/不想要了" value="买错了/不想要了" />
+                <el-option label="多买/重复下单" value="多买/重复下单" />
+              </el-option-group>
+              <el-option-group label="用户责任">
+                <el-option label="尺码不合适" value="尺码不合适" />
+                <el-option label="颜色/款式不喜欢" value="颜色/款式不喜欢" />
+                <el-option label="误购（看错型号/规格）" value="误购（看错型号/规格）" />
+                <el-option label="未注意商品说明" value="未注意商品说明" />
+                <el-option label="使用不当导致损坏" value="使用不当导致损坏" />
+              </el-option-group>
+              <el-option-group label="商家/商品责任">
+                <el-option label="质量问题（瑕疵/破损/功能异常）" value="质量问题（瑕疵/破损/功能异常）" />
+                <el-option label="与描述不符（色差/材质/尺寸）" value="与描述不符（色差/材质/尺寸）" />
+                <el-option label="发错货/漏发" value="发错货/漏发" />
+                <el-option label="物流损坏" value="物流损坏" />
+                <el-option label="假货/三无产品" value="假货/三无产品" />
+              </el-option-group>
             </el-select>
           </el-form-item>
-          <el-form-item label="问题描述" required>
-            <el-input v-model="form.description" type="textarea" :rows="4" placeholder="请详细描述退货原因和问题情况" />
+          <el-form-item label="问题描述" :required="!isNoReason">
+            <el-input v-model="form.description" type="textarea" :rows="4" :placeholder="isNoReason ? '选填（无理由退货可不填）' : '请详细描述退货原因和问题情况'" />
           </el-form-item>
           <el-form-item label="联系电话">
             <el-input v-model="form.returnPhone" placeholder="请输入您的联系电话，方便客服联系您" />
@@ -81,6 +95,10 @@ export default {
   computed: {
     selectedItem() {
       return this.orderItems[this.selectedItemIndex] || null
+    },
+    isNoReason() {
+      var r = this.form.reason
+      return r === '7天无理由退换货' || r === '买错了/不想要了' || r === '多买/重复下单'
     }
   },
   mounted() { this.fetchOrder() },
@@ -96,8 +114,8 @@ export default {
       this.loadingOrder = false
     },
     async submit() {
-      if (!this.form.reason || !this.form.description) {
-        this.$message.warning('请填写退货原因和描述')
+      if (!this.form.reason || (!this.isNoReason && !this.form.description)) {
+        this.$message.warning('请选择退货原因' + (this.isNoReason ? '' : '并填写问题描述'))
         return
       }
       if (!this.selectedItem) {

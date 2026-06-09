@@ -8,7 +8,6 @@
       <el-tab-pane label="已发货" name="2" />
       <el-tab-pane label="已完成" name="3" />
       <el-tab-pane label="已关闭" name="4" />
-      <el-tab-pane label="无效订单" name="5" />
       <el-tab-pane label="已退货" name="6" />
     </el-tabs>
 
@@ -33,9 +32,9 @@
               <div slot="error" class="img-placeholder"><i class="el-icon-picture-outline"></i></div>
             </el-image>
           </div>
-          <div class="order-item-info">
-            <p class="order-item-name">{{ item.productName || '商品' }}</p>
-            <p class="order-item-spec" v-if="item.productAttr">{{ item.productAttr }}</p>
+          <div class="order-item-info" @click="$router.push(`/product/${item.productId}`)" style="cursor:pointer">
+            <p class="order-item-name link">{{ item.productName || '商品' }}</p>
+            <p class="order-item-spec" v-if="item.productAttr !== undefined">{{ formatAttr(item.productAttr, item.productName) }}</p>
           </div>
           <div class="order-item-price">¥{{ item.productPrice }}</div>
           <div class="order-item-qty">x{{ item.productQuantity }}</div>
@@ -52,6 +51,7 @@
         <div class="order-actions">
           <el-button size="small" plain @click="$router.push(`/order/${order.id}`)">查看详情</el-button>
           <el-button v-if="order.status === 0" type="primary" size="small" @click="$router.push(`/pay/${order.id}`)">去付款</el-button>
+          <el-button v-if="order.status === 0" type="danger" size="small" plain @click="doCancelOrder(order)">取消订单</el-button>
           <el-button v-if="order.status === 2" type="success" size="small" @click="doConfirmReceive(order)">确认收货</el-button>
           <el-button v-if="order.status >= 1 && order.status <= 3" type="warning" size="small" plain @click="$router.push(`/order/return/${order.id}`)">申请退货</el-button>
         </div>
@@ -67,9 +67,9 @@
 </template>
 
 <script>
-import { getOrderList, confirmReceiveOrder } from '@/api/order'
+import { getOrderList, confirmReceiveOrder, cancelOrder } from '@/api/order'
 
-var STATUS_MAP = { 0: '待付款', 1: '待发货', 2: '已发货', 3: '已完成', 4: '已关闭', 5: '无效订单', 6: '已退货' }
+var STATUS_MAP = { 0: '待付款', 1: '待发货', 2: '已发货', 3: '已完成', 4: '已关闭', 6: '已退货' }
 var TYPE_MAP = { 0: 'warning', 1: '', 2: 'success', 3: 'info', 4: 'warning', 5: 'info', 6: 'success' }
 
 export default {
@@ -98,6 +98,14 @@ export default {
       } catch (e) { console.warn('加载订单失败', e) }
       this.loading = false
     },
+    async doCancelOrder(order) {
+      try {
+        await this.$confirm('确定要取消该订单吗？', '取消订单', { type: 'warning' })
+        await cancelOrder(order.id)
+        this.$message.success('订单已取消')
+        this.fetchOrders()
+      } catch (e) { if (e !== 'cancel') console.warn('取消订单失败', e) }
+    },
     async doConfirmReceive(order) {
       try {
         await this.$confirm('确认已收到该订单的商品？', '确认收货', { type: 'success' })
@@ -105,6 +113,22 @@ export default {
         this.$message.success('确认收货成功')
         this.fetchOrders()
       } catch (e) { if (e !== 'cancel') console.warn('确认收货失败', e) }
+    },
+    formatAttr: function(attr, productName) {
+      if (!attr) return ''
+      // 尝试解析 JSON [{key,value}]
+      try {
+        var parsed = JSON.parse(attr)
+        if (Array.isArray(parsed) && parsed.length > 0 && parsed[0].key && parsed[0].value) {
+          return parsed.map(function(a) { return a.key + ': ' + a.value }).join('; ')
+        }
+      } catch (e) {}
+      // 如果 attr 只是键名（如 "颜色;容量"），不重复显示（商品名已含规格）
+      var parts = attr.split(';')
+      var hasValues = false
+      for (var k = 0; k < parts.length; k++) { if (parts[k].indexOf(':') !== -1) { hasValues = true; break } }
+      if (!hasValues && productName) { return '' }
+      return attr
     },
     statusText: function(s) { return STATUS_MAP[s] || '未知' },
     statusType: function(s) { return TYPE_MAP[s] || 'info' }
@@ -141,6 +165,8 @@ export default {
 .order-item-pic { flex-shrink: 0; }
 .order-item-info { flex: 1; min-width: 0; }
 .order-item-name { font-size: 14px; color: #303133; margin: 0 0 4px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.order-item-name.link { color: #409EFF; }
+.order-item-name.link:hover { color: #66B1FF; text-decoration: underline; }
 .order-item-spec { font-size: 12px; color: #909399; margin: 0; }
 .order-item-price { font-size: 14px; color: #606266; width: 80px; text-align: center; flex-shrink: 0; }
 .order-item-qty { font-size: 13px; color: #909399; width: 50px; text-align: center; flex-shrink: 0; }

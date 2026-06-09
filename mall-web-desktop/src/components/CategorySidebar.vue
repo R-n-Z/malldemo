@@ -30,18 +30,31 @@ export default {
     async fetchCategories() {
       try {
         const res = await request.get('/product/categoryTreeList')
-        this.categories = (res.data || []).filter(c => c.navStatus === 1)
+        var all = res.data || []
+        var filtered = []
+        for (var i = 0; i < all.length; i++) {
+          if (all[i].navStatus === 1) filtered.push(all[i])
+        }
+        this.categories = filtered
       } catch (e) { console.warn('加载分类失败', e) }
     },
     handleSelect(index) {
       this.activeIndex = index
-      this.$router.push({ name: 'Category', params: { id: index } })
+      // 如果在分类页 → 事件滚动；如果不在 → 路由跳转
+      if (this.$route.name === 'Category') {
+        this.$root.$emit('category-scroll-to', index)
+      } else {
+        this.$router.push({ name: 'Category', query: { scrollTo: index } })
+      }
     }
   }
 }
 </script>
 
 <style scoped>
-.category-sidebar { width: 220px; background: #fff; border-right: 1px solid #EBEEF5; min-height: 400px; }
+.category-sidebar {
+  width: 220px; min-width: 220px; background: #fff; border-right: 1px solid #EBEEF5; min-height: 400px;
+  position: sticky; top: 60px; align-self: flex-start; max-height: calc(100vh - 60px); overflow-y: auto;
+}
 .sidebar-title { padding: 16px; font-size: 15px; font-weight: 600; background: #F5F7FA; border-bottom: 1px solid #EBEEF5; }
 </style>

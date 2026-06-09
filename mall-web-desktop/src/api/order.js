@@ -20,6 +20,10 @@ export function confirmReceiveOrder(orderId) {
   return request.post('/order/confirmReceiveOrder?orderId=' + orderId)
 }
 
+export function cancelOrder(orderId) {
+  return request.post('/order/cancelUserOrder?orderId=' + orderId)
+}
+
 export function submitReturn(data) {
   return request.post('/returnApply/create', data)
 }

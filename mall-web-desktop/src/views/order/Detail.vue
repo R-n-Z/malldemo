@@ -24,7 +24,7 @@
               <el-image :src="row.productPic" fit="cover" style="width:60px;height:60px">
                 <div slot="error" class="img-placeholder"><i class="el-icon-picture"></i></div>
               </el-image>
-              <span>{{ row.productName }}</span>
+              <div><span style="color:#409EFF;cursor:pointer" @click="$router.push(`/product/${row.productId}`)">{{ row.productName }}</span><div v-if="row.productAttr" style="font-size:12px;color:#909399;margin-top:2px">{{ formatAttr(row.productAttr, row.productName) }}</div></div>
             </div>
           </template>
         </el-table-column>
@@ -62,8 +62,22 @@ export default {
       } catch (e) { console.warn('加载订单详情失败', e) }
       this.loading = false
     },
+    formatAttr: function(attr, productName) {
+      if (!attr) return ''
+      try {
+        var parsed = JSON.parse(attr)
+        if (Array.isArray(parsed) && parsed.length > 0 && parsed[0].key && parsed[0].value) {
+          return parsed.map(function(a) { return a.key + ': ' + a.value }).join('; ')
+        }
+      } catch (e) {}
+      var parts = attr.split(';')
+      var hasVal = false
+      for (var k = 0; k < parts.length; k++) { if (parts[k].indexOf(':') !== -1) { hasVal = true; break } }
+      if (!hasVal && productName) { return '' }
+      return attr
+    },
     statusText(s) {
-      return { 0: '待付款', 1: '待发货', 2: '已发货', 3: '已完成', 4: '已关闭', 5: '无效订单', 6: '已退货' }[s] || '未知'
+      return { 0: '待付款', 1: '待发货', 2: '已发货', 3: '已完成', 4: '已关闭', 6: '已退货' }[s] || '未知'
     },
     async doConfirmReceive() {
       try {
@@ -74,7 +88,7 @@ export default {
       } catch (e) { if (e !== 'cancel') console.warn('确认收货失败', e) }
     },
     statusText(s) {
-      return { 0: '待付款', 1: '待发货', 2: '已发货', 3: '已完成', 4: '已关闭', 5: '无效订单', 6: '已退货' }[s] || '未知'
+      return { 0: '待付款', 1: '待发货', 2: '已发货', 3: '已完成', 4: '已关闭', 6: '已退货' }[s] || '未知'
     },
     statusType(s) {
       return { 0: 'warning', 1: '', 2: 'success', 3: 'info', 4: 'info', 5: 'info', 6: 'success' }[s] || 'info'

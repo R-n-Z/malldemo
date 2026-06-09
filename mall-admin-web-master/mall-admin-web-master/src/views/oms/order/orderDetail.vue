@@ -478,8 +478,6 @@
           return '已完成';
         } else if (value === 4) {
           return '已关闭';
-        } else if (value === 5) {
-          return '无效订单';
         } else if (value === 6) {
           return '已退货';
         } else {
