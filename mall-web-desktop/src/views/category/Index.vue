@@ -57,7 +57,12 @@ export default {
       try {
         // 并行获取分类树和所有商品
         var catRes = await getCategoryList()
-        var prodRes = await getProductList({ pageNum: 1, pageSize: 100, sort: this.sortType })
+        var prodParams = { pageNum: 1, pageSize: 100, sort: this.sortType }
+        var q = this.$route.query
+        if (q.keyword) prodParams.keyword = q.keyword
+        if (q.brandId) prodParams.brandId = q.brandId
+        if (q.productCategoryId) prodParams.productCategoryId = q.productCategoryId
+        var prodRes = await getProductList(prodParams)
 
         var categories = catRes.data || []
         var products = (prodRes.data && prodRes.data.list) || []

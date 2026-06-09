@@ -1,5 +1,5 @@
 <template>
-  <div class="home">
+  <div class="home" v-loading="loading">
     <el-carousel height="400px" class="home-carousel">
       <el-carousel-item v-for="ad in advertiseList" :key="ad.id">
         <el-image :src="ad.pic" fit="cover" style="width:100%;height:100%" @click="navToAd(ad)" />
@@ -36,6 +36,7 @@
           </el-col>
         </el-row>
       </section>
+      <el-empty v-if="!loading && allEmpty" description="暂无内容，请稍后重试" :image-size="100" />
     </div>
   </div>
 </template>
@@ -48,11 +49,15 @@ export default {
   name: 'Home',
   components: { ProductCard },
   data() {
-    return { advertiseList: [], hotProducts: [], brandList: [], guessList: [] }
+    return { advertiseList: [], hotProducts: [], brandList: [], guessList: [], loading: false }
   },
   mounted() { this.fetchData() },
+  computed: {
+    allEmpty() { return !this.advertiseList.length && !this.hotProducts.length && !this.brandList.length && !this.guessList.length }
+  },
   methods: {
     async fetchData() {
+      this.loading = true
       try {
         const res = await getHomeData()
         if (res.data) {
@@ -62,6 +67,7 @@ export default {
           this.guessList = res.data.newProductList || []
         }
       } catch (e) { console.warn('加载首页数据失败', e) }
+      this.loading = false
     },
     navToAd(ad) { if (ad.url) this.$router.push(ad.url) },
     navToBrand(b) { this.$router.push({ name: 'Category', query: { brandId: b.id } }) }

@@ -1,12 +1,15 @@
 <template>
   <div class="order-page">
-    <h2>我的订单</h2>
+    <h2>我的订单 <el-button icon="el-icon-s-home" size="small" style="float:right" @click="$router.push('/')">返回首页</el-button></h2>
     <el-tabs v-model="activeStatus" @tab-click="fetchOrders">
       <el-tab-pane label="全部" name="-1" />
       <el-tab-pane label="待付款" name="0" />
       <el-tab-pane label="待发货" name="1" />
       <el-tab-pane label="已发货" name="2" />
       <el-tab-pane label="已完成" name="3" />
+      <el-tab-pane label="已关闭" name="4" />
+      <el-tab-pane label="无效订单" name="5" />
+      <el-tab-pane label="已退货" name="6" />
     </el-tabs>
 
     <el-card v-for="order in orders" :key="order.id" class="order-card" shadow="hover">

@@ -1,6 +1,6 @@
 <template>
   <div class="order-detail" v-loading="loading">
-    <h2>订单详情</h2>
+    <h2>订单详情 <el-button icon="el-icon-s-home" size="small" style="float:right" @click="$router.push('/')">返回首页</el-button></h2>
     <el-card v-if="order.id">
       <el-descriptions :column="2" border>
         <el-descriptions-item label="订单号">{{ order.orderSn || order.id }}</el-descriptions-item>
@@ -34,13 +34,17 @@
           <template slot-scope="{row}">¥{{ (row.productPrice * row.productQuantity).toFixed(2) }}</template>
         </el-table-column>
       </el-table>
+      <div class="detail-actions" style="margin-top:20px;text-align:right">
+        <el-button v-if="order.status===0" type="primary" @click="$router.push(`/pay/${order.id}`)">去付款</el-button>
+        <el-button v-if="order.status===2" type="success" @click="doConfirmReceive">确认收货</el-button>
+      </div>
     </el-card>
     <el-empty v-else description="订单不存在" />
   </div>
 </template>
 
 <script>
-import { getOrderDetail } from '@/api/order'
+import { getOrderDetail, confirmReceiveOrder } from '@/api/order'
 
 export default {
   name: 'OrderDetail',
@@ -57,6 +61,17 @@ export default {
         this.order = res.data || {}
       } catch (e) { console.warn('加载订单详情失败', e) }
       this.loading = false
+    },
+    statusText(s) {
+      return { 0: '待付款', 1: '待发货', 2: '已发货', 3: '已完成', 4: '已关闭', 5: '无效订单', 6: '已退货' }[s] || '未知'
+    },
+    async doConfirmReceive() {
+      try {
+        await this.$confirm('确认已收到该订单的商品？', '确认收货', { type: 'success' })
+        await confirmReceiveOrder(this.order.id)
+        this.$message.success('确认收货成功')
+        this.fetchDetail()
+      } catch (e) { if (e !== 'cancel') console.warn('确认收货失败', e) }
     },
     statusText(s) {
       return { 0: '待付款', 1: '待发货', 2: '已发货', 3: '已完成', 4: '已关闭', 5: '无效订单', 6: '已退货' }[s] || '未知'
