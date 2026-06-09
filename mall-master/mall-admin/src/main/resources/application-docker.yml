@@ -13,8 +13,8 @@ spring:
       matching-strategy: ant_path_matcher
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:mysql://mysql:3306/mall?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
-    username: ${SPRING_DATASOURCE_USERNAME:root}
-    password: ${SPRING_DATASOURCE_PASSWORD:root}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
     druid:
       initial-size: 5
       min-idle: 10
@@ -23,12 +23,12 @@ spring:
         exclusions: "*.js,*.gif,*.jpg,*.png,*.css,*.ico,/druid/*"
       stat-view-servlet:
         login-username: druid
-        login-password: druid
+        login-password: ${DRUID_PASSWORD}
   redis:
     host: ${SPRING_REDIS_HOST:redis}
     database: 0
     port: ${SPRING_REDIS_PORT:6379}
-    password: ${SPRING_REDIS_PASSWORD:}
+    password: ${SPRING_REDIS_PASSWORD}
     timeout: 300ms
 
 mybatis:
@@ -38,7 +38,7 @@ mybatis:
 
 jwt:
   tokenHeader: Authorization
-  secret: 'mall-admin-secret-key-is-longer-now-256bits'
+  secret: ${JWT_SECRET}
   expiration: 604800
   tokenHead: 'Bearer '
 
@@ -74,8 +74,8 @@ secure:
 minio:
   endpoint: ${MINIO_ENDPOINT:http://minio:9000}
   bucketName: ${MINIO_BUCKET_NAME:mall}
-  accessKey: ${MINIO_ACCESS_KEY:minioadmin}
-  secretKey: ${MINIO_SECRET_KEY:minioadmin}
+  accessKey: ${MINIO_ACCESS_KEY}
+  secretKey: ${MINIO_SECRET_KEY}
 
 aliyun:
   oss:

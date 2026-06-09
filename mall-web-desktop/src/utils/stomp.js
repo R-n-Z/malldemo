@@ -2,7 +2,7 @@ import Stomp from 'stompjs'
 import SockJS from 'sockjs-client'
 import { getToken } from '@/utils/auth'
 
-var WS_URL = 'http://localhost:8085/ws'
+var WS_URL = (process.env.VUE_APP_API_URL || 'http://localhost:8085').replace(/\/$/, '') + '/ws'
 
 var stompClient = null
 var connected = false

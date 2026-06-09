@@ -8,6 +8,14 @@ export function memberLogin(data) {
 	})
 }
 
+export function registerMember(data) {
+	return request({
+		method: 'POST',
+		url: '/sso/register',
+		params: data
+	})
+}
+
 export function memberInfo() {
 	return request({
 		method: 'GET',

@@ -2,7 +2,11 @@ import Stomp from 'stompjs'
 import SockJS from 'sockjs-client'
 import { getToken } from '@/utils/auth'
 
-var WS_URL = 'http://localhost:8085/ws'
+// 生产环境通过构建时注入 API_URL，dev 用 localhost
+var PORTAL_HOST = (typeof process !== 'undefined' && process.env && process.env.API_URL)
+  ? process.env.API_URL.replace(/\/$/, '')
+  : 'http://localhost:8085'
+var WS_URL = PORTAL_HOST + '/ws'
 
 var stompClient = null
 var connected = false

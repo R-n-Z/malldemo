@@ -82,6 +82,7 @@
 			this.headerTop = document.getElementsByTagName('uni-page-head')[0].offsetHeight + 'px';
 			// #endif
 			this.searchParam.productCategoryId = options.sid;
+			if (options.keyword) { this.searchParam.keyword = options.keyword }
 			this.loadCateList(options.fid, options.sid);
 			this.loadData();
 		},

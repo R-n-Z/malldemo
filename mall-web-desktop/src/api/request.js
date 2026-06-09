@@ -3,7 +3,7 @@ import { getToken, removeToken } from '@/utils/auth'
 import { Message } from 'element-ui'
 
 var request = axios.create({
-  baseURL: 'http://localhost:8085',
+  baseURL: process.env.VUE_APP_API_URL || 'http://localhost:8085',
   timeout: 15000
 })
 

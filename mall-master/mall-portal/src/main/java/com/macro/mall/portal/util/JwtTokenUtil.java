@@ -19,7 +19,7 @@ import java.util.Map;
 @Component("portalJwtTokenUtil")
 public class JwtTokenUtil {
 
-    @Value("${jwt.secret:mall-portal-secret}")
+    @Value("${jwt.secret}")
     private String secret;
 
     @Value("${jwt.expiration:604800}")

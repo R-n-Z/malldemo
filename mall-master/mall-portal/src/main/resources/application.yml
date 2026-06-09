@@ -17,8 +17,8 @@ spring:
   # 数据库连接池配置
   datasource:
     url: jdbc:mysql://localhost:3306/mall?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
-    username: root
-    password: root
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
     type: com.alibaba.druid.pool.DruidDataSource
     druid:
@@ -49,7 +49,7 @@ spring:
         enabled: true
         url-pattern: /druid/*
         login-username: admin
-        login-password: admin123
+        login-password: ${DRUID_PASSWORD}
         reset-enable: false
 # application.yml
 rocketmq:
@@ -64,7 +64,7 @@ mybatis:
 
 jwt:
   tokenHeader: Authorization #JWT存储的请求头
-  secret: mall-portal-secret-key-is-longer-now-256bits!! #JWT加解密使用的密钥
+  secret: ${JWT_SECRET} #JWT加解密使用的密钥（环境变量注入）
   expiration: 604800 #JWT的超期限时间(60*60*24*7)
   tokenHead: 'Bearer '  #JWT负载中拿到开头
 

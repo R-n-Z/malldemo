@@ -1,143 +1,112 @@
 <template>
 	<view class="container">
-		<view class="left-bottom-sign"></view>
 		<view class="back-btn yticon icon-zuojiantou-up" @click="navBack"></view>
-		<view class="right-top-sign"></view>
-		<!-- 设置白色背景防止软键盘把下部绝对定位元素顶上来盖住输入框等 -->
 		<view class="wrapper">
-			<view class="empty">
-				<image src="/static/qrcode_for_macrozheng_258.jpg" mode="aspectFit"></image>
-				<view class="empty-tips">
-					扫描上方二维码<view class="navigator">关注公众号</view>，
+			<view class="header">注册账号</view>
+
+			<view class="form-section">
+				<view class="form-item">
+					<input class="input" v-model="form.username" placeholder="请输入用户名" />
 				</view>
-				<view class="empty-tips">
-					回复<view class="navigator">会员</view>获取体验账号。
+				<view class="form-item">
+					<input class="input" v-model="form.password" placeholder="请输入密码" password />
 				</view>
+				<view class="form-item">
+					<input class="input" v-model="form.confirmPassword" placeholder="请确认密码" password />
+				</view>
+				<view class="form-item">
+					<input class="input" v-model="form.telephone" placeholder="请输入手机号" type="number" maxlength="11" />
+				</view>
+			</view>
+
+			<button class="submit-btn" @click="handleRegister" :loading="submitting">注册</button>
+
+			<view class="footer-link">
+				<navigator url="../public/login">已有账号？去登录</navigator>
 			</view>
 		</view>
 	</view>
 </template>
 
 <script>
+	import { registerMember } from '@/api/member.js';
+
 	export default {
 		data() {
-			return {}
-		},
-		onLoad() {
+			return {
+				form: { username: '', password: '', confirmPassword: '', telephone: '' },
+				submitting: false
+			}
 		},
 		methods: {
-			navBack() {
-				uni.navigateBack();
-			},
-		},
-
+			navBack() { uni.navigateBack(); },
+			async handleRegister() {
+				var f = this.form
+				if (!f.username || !f.password || !f.telephone) {
+					uni.showToast({ title: '请填写完整信息', icon: 'none' })
+					return
+				}
+				if (f.password !== f.confirmPassword) {
+					uni.showToast({ title: '两次密码输入不一致', icon: 'none' })
+					return
+				}
+				this.submitting = true
+				try {
+					await registerMember({
+						username: f.username,
+						password: f.password,
+						telephone: f.telephone
+					})
+					uni.showToast({ title: '注册成功', icon: 'success' })
+					setTimeout(() => { uni.navigateTo({ url: '/pages/public/login' }) }, 1000)
+				} catch (e) {
+					uni.showToast({ title: '注册失败，请重试', icon: 'none' })
+				}
+				this.submitting = false
+			}
+		}
 	}
 </script>
 
 <style lang='scss'>
-	page {
-		background: $card-bg;
-	}
-	
-	.empty {
-		position: fixed;
-		left: 0;
-		top: 0;
-		width: 100%;
-		height: 100vh;
-		padding-bottom: 100upx;
-		display: flex;
-		justify-content: center;
-		flex-direction: column;
-		align-items: center;
-		background: $card-bg;
-	
-		image {
-			width: 420upx;
-			height: 420upx;
-			margin-bottom: 30upx;
-		}
-		.empty-tips {
-			display: flex;
-			font-size: $font-sm+16upx;
-			color: $font-color-disabled;
-		
-			.navigator {
-				color: $base-color-dark;
-				margin-left: 0upx;
-			}
-		}
-	}
+	page { background: $card-bg; }
 
 	.container {
-		padding-top: 115px;
-		position: relative;
-		width: 100vw;
-		height: 100vh;
-		overflow: hidden;
-		background: $card-bg;
-	}
-
-	.wrapper {
-		position: relative;
-		z-index: 90;
-		background: $card-bg;
-		padding-bottom: 40upx;
+		padding-top: 80px; position: relative; width: 100vw; min-height: 100vh; overflow: hidden; background: $card-bg;
 	}
 
 	.back-btn {
-		position: absolute;
-		left: 40upx;
-		z-index: 9999;
-		padding-top: var(--status-bar-height);
-		top: 40upx;
-		font-size: 40upx;
-		color: $font-color-dark;
+		position: absolute; left: 40upx; z-index: 9999; padding-top: var(--status-bar-height); top: 40upx;
+		font-size: 40upx; color: $font-color-dark;
 	}
 
-	.left-top-sign {
-		font-size: 120upx;
-		color: $page-color-base;
-		position: relative;
-		left: -16upx;
+	.wrapper {
+		position: relative; z-index: 90; padding: 40upx 60upx;
 	}
 
-	.right-top-sign {
-		position: absolute;
-		top: 80upx;
-		right: -30upx;
-		z-index: 95;
-
-		&:before,
-		&:after {
-			display: block;
-			content: "";
-			width: 400upx;
-			height: 80upx;
-			background: #b4f3e2;
-		}
-
-		&:before {
-			transform: rotate(50deg);
-			border-radius: 0 50px 0 0;
-		}
-
-		&:after {
-			position: absolute;
-			right: -198upx;
-			top: 0;
-			transform: rotate(-50deg);
-			border-radius: 50px 0 0 0;
-			/* background: pink; */
-		}
+	.header {
+		font-size: 44upx; font-weight: 700; color: $font-color-dark; margin-bottom: 60upx; text-align: center;
 	}
 
-	.left-bottom-sign {
-		position: absolute;
-		left: -270upx;
-		bottom: -320upx;
-		border: 100upx solid #d0d1fd;
-		border-radius: 50%;
-		padding: 180upx;
+	.form-section { margin-bottom: 40upx; }
+
+	.form-item {
+		background: #fff; border-radius: 12upx; padding: 0 24upx; margin-bottom: 24upx;
+		border: 1px solid $border-color-dark;
+	}
+
+	.input {
+		height: 90upx; font-size: 28upx; color: $font-color-dark; width: 100%;
+	}
+
+	.submit-btn {
+		width: 100%; height: 88upx; line-height: 88upx; border-radius: 44upx;
+		background: linear-gradient(135deg, #C4A882 0%, #D4B896 100%);
+		color: #fff; font-size: 32upx; font-weight: 600; margin-top: 20upx;
+		box-shadow: 0 4upx 16upx rgba(196, 168, 130, 0.4);
+	}
+
+	.footer-link {
+		text-align: center; margin-top: 30upx; font-size: 26upx; color: $base-color-dark;
 	}
 </style>
